@@ -87,12 +87,14 @@
                 font-size: max(16px, 1em);
             }
         }
-        @media (pointer: coarse) and (max-width: 1180px) {
+        @media (pointer: coarse) and (max-width: 1180px), (pointer: coarse), (prefers-reduced-motion: reduce) {
             input[type="text"], input[type="number"], input[type="date"], input[type="search"], input[type="password"], select, textarea {
                 font-size: max(16px, 1em);
             }
             .hz-touch-noblur,
-            .hz-touch-noblur * {
+            .hz-touch-noblur *,
+            .backdrop-blur-xl,
+            .backdrop-blur-2xl {
                 -webkit-backdrop-filter: none !important;
                 backdrop-filter: none !important;
             }

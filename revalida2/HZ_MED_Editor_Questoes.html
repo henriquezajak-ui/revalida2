@@ -1900,9 +1900,10 @@ async function saveDrafts(){
       try{
         const pendingKey='hfoqo_bqhz_pending_shared_imports_v1';
         const prev=JSON.parse(localStorage.getItem(pendingKey)||'[]');
-        const addedKeys=(exam.questions||[]).map(q=>String(q.id||`${exam.id}:${q.number}`));
-        const merged=Array.from(new Set([...(Array.isArray(prev)?prev.map(String):[]),...addedKeys,String(exam.id)]));
-        localStorage.setItem(pendingKey,JSON.stringify(merged));
+        const addedKeys=(exam.questions||[]).map(q=>String(q.id||`${exam.id}:${q.number}`)).filter(Boolean);
+        const filteredPrev=(Array.isArray(prev)?prev:[]).filter(item=>!(item&&typeof item==='object'&&String(item.examId||'')===String(exam.id)));
+        filteredPrev.push({examId:String(exam.id),questionIds:addedKeys,ts:new Date().toISOString()});
+        localStorage.setItem(pendingKey,JSON.stringify(filteredPrev.slice(-40)));
       }catch(e){console.warn('Sinalização BQHZ:',e);}
     }
     state.editingExamId=exam.id;state.editingExam=JSON.parse(JSON.stringify(exam));state.editingQuestionId=state.editingQuestionId||'';
@@ -3680,8 +3681,8 @@ function fcCanonicalMatchCards(cards){
 
 async function fcUploadCardsInChunks(cards,labelPrefix='Importando'){
   const normalizedCards=fcCanonicalMatchCards(cards);
-  const uploadList=normalizedCards.length?normalizedCards:cards;
-  if(!Array.isArray(uploadList)||!uploadList.length)throw new Error('Nenhum flashcard novo para enviar (todos os cards já existem no mesmo tema).');
+  const uploadList=Array.isArray(normalizedCards)?normalizedCards:[];
+  if(!uploadList.length)throw new Error('Nenhum flashcard novo para enviar (todos os cards já existem no mesmo tema).');
   setFcProgress({visible:true,percent:5,label:`${labelPrefix} (${uploadList.length} flashcards)…`,detail:'Preparando envio ao Google Apps Script…'});
   const CHUNK_SIZE=80;
   let totalDone=0;
@@ -5574,7 +5575,7 @@ $('aqModalQuestionsList')?.addEventListener('click',async e=>{
     const [exId,qId]=del.dataset.aqDeleteExcl.split('|');
     if(!confirm('Apagar definitivamente esta questão exclusiva?'))return;
     try{
-      await apiCall('deleteQuestion',{examId:exId,questionId:qId},60000);
+      await apiCall('editorDeleteQuestion',{examId:exId,questionId:qId},60000);
       const ex=state.exams.find(x=>String(x.id)===exId);
       if(ex)ex.questions=ex.questions.filter(q=>String(q.id)!==String(qId));
       _aqBankEntriesCache.examsRef=null;
