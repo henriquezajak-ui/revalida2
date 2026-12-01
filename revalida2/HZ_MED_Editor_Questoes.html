@@ -85,6 +85,7 @@
     <button class="tab" data-tab="summaries">📚 Biblioteca de Resumos</button>
     <button class="tab" data-tab="flashcards">🃏 Flashcards</button>
     <button class="tab" data-tab="updates">✨ Atualizações</button>
+    <button class="tab" data-tab="aulas">🎬 Aulas</button>
   </div>
 
   <section id="paneEditor" class="space-y-5">
@@ -699,11 +700,11 @@
         </div>
 
         <div class="cap-file-drop" id="fcSheetDropzone">
-          <div class="font-bold text-sm mb-1">Anexe sua planilha .xlsx ou .csv</div>
-          <div class="tiny muted mb-3">Depois de importar como 😘INEP, você pode mover ou renomear grupos aqui no editor.</div>
+          <div class="font-bold text-sm mb-1">Anexe uma ou várias planilhas .xlsx ou .csv</div>
+          <div class="tiny muted mb-3">Você pode selecionar vários arquivos de uma vez ou importar aos poucos — o mesmo tema/especialidade é mesclado automaticamente no mesmo grupo.</div>
           <div class="flex flex-wrap justify-center gap-2">
-            <button class="btn secondary" id="fcChooseSheetBtn" type="button">📂 Escolher planilha (.xlsx / .csv)</button>
-            <button class="btn secondary hidden" id="fcClearSheetBtn" type="button">Limpar arquivo</button>
+            <button class="btn secondary" id="fcChooseSheetBtn" type="button">📂 Escolher planilhas (.xlsx / .csv)</button>
+            <button class="btn secondary hidden" id="fcClearSheetBtn" type="button">Limpar arquivos</button>
           </div>
         </div>
 
@@ -825,6 +826,154 @@ Conceito-chave: Sinais duros indicam exploração cirúrgica imediata.
       <div id="auVideoList" class="space-y-4"></div>
     </section>
   </section>
+
+  <!-- ABA AULAS: QUESTÕES POR CURSO -> ESPECIALIDADE -> PASTA -> AULA -->
+  <section id="paneAulas" class="hidden space-y-5">
+    <div class="panel p-4 md:p-5">
+      <div class="flex flex-wrap justify-between items-start gap-3">
+        <div>
+          <div class="text-lg font-black flex items-center gap-2">
+            <span>🎬 Gestor de Questões por Videoaula</span>
+            <span class="pill">EXCLUSIVO POR AULA</span>
+          </div>
+          <p class="text-sm muted mt-1">
+            Navegue por Cursos → Especialidades → Áreas → Temas/Aulas. Veja quantas questões cada aula possui, retire ou edite questões, vincule do banco ou anexe novas questões exclusivas para aquela aula via formulário ou arquivo .txt (sem alterar Trilha/Desafio/BQHZ).
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn secondary" id="aqReloadBtn">↻ Atualizar banco &amp; aulas</button>
+          <button type="button" class="btn primary" id="aqSyncDriveBtn">⟳ Sincronizar Drive</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+        <div class="stat">
+          <div class="tiny muted uppercase font-extrabold">Cursos / Catálogo</div>
+          <div class="text-2xl font-black mt-1" id="aqStatCourses">0</div>
+        </div>
+        <div class="stat">
+          <div class="tiny muted uppercase font-extrabold">Videoaulas</div>
+          <div class="text-2xl font-black mt-1 text-purple-300" id="aqStatVideos">0</div>
+        </div>
+        <div class="stat">
+          <div class="tiny muted uppercase font-extrabold">Com questões</div>
+          <div class="text-2xl font-black mt-1 text-emerald-400" id="aqStatWithQ">0</div>
+        </div>
+        <div class="stat">
+          <div class="tiny muted uppercase font-extrabold">Sem questões (0q)</div>
+          <div class="text-2xl font-black mt-1 text-amber-300" id="aqStatZeroQ">0</div>
+        </div>
+      </div>
+      <div id="aqStatus" class="status mt-4">Abra a aba Aulas para carregar os cursos, aulas e questões vinculadas.</div>
+    </div>
+
+    <section class="panel p-4 md:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="aqBreadcrumbs" class="flex flex-wrap items-center gap-1.5 text-xs font-bold"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="aqSearchInput" class="field !w-64" placeholder="Buscar aula, tema ou área...">
+          <select id="aqZeroFilter" class="field !w-auto">
+            <option value="all">Todas as aulas</option>
+            <option value="zero">Somente sem questões (0q)</option>
+            <option value="with">Somente com questões</option>
+            <option value="custom">Somente personalizadas</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="aqBrowserRoot" class="space-y-4"></div>
+    </section>
+  </section>
+</div>
+
+<!-- MODAL INSPECIONAR / GERENCIAR QUESTÕES DE UMA AULA -->
+<div id="aulaQuestionsModal" class="hz-modal-backdrop hidden" style="z-index:9992" role="dialog" aria-modal="true" aria-labelledby="aqModalTitle">
+  <div class="hz-update-modal-card" style="width:min(1060px,100%);height:min(92vh,900px)">
+    <div class="px-5 py-4 border-b border-white/10 bg-[#19182b] flex items-start justify-between gap-3 shrink-0">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span class="pill" id="aqModalCountBadge">0 QUESTÕES</span>
+          <span class="tiny muted truncate" id="aqModalPath"></span>
+        </div>
+        <h3 id="aqModalTitle" class="text-base md:text-lg font-black text-white break-words leading-snug">Aula selecionada</h3>
+      </div>
+      <button type="button" id="aqModalCloseBtn" class="btn secondary !p-2 !px-3 shrink-0" aria-label="Fechar janela">✕</button>
+    </div>
+
+    <div class="flex-1 min-h-0 overflow-y-auto p-5 space-y-5">
+      <!-- Lista de Questões atuais nesta aula -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-black text-sm text-purple-200">📋 Questões ativas nesta aula</div>
+          <div class="tiny muted">Questões do banco geral retiradas aqui continuam intactas na Trilha/Desafio.</div>
+        </div>
+        <div id="aqModalQuestionsList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Vincular questão já existente do Banco -->
+      <div class="panel p-4 space-y-2.5">
+        <div class="font-black text-xs uppercase tracking-wider text-sky-300">🔗 Buscar e vincular questão já existente no banco</div>
+        <div class="flex gap-2">
+          <input id="aqBankSearchInput" class="field flex-1" placeholder="Digite palavra-chave do enunciado, tema ou banca para vincular...">
+        </div>
+        <div id="aqBankSearchResults" class="space-y-1.5 max-h-40 overflow-y-auto text-xs"></div>
+      </div>
+
+      <!-- Adicionar Questões EXCLUSIVAS desta aula (.txt / colar OU formulário individual) -->
+      <div class="panel p-4 space-y-4 border-purple-500/35">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-black text-sm text-emerald-300">➕ Adicionar Questões Exclusivas nesta Aula</div>
+            <div class="tiny muted">Ficam isoladas nesta videoaula (<code class="text-purple-300">moduleScope: "aulas"</code>), sem alterar Trilha, Limbo ou Banco BQHZ.</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="aqModeFormBtn" class="btn secondary !py-1.5 !px-3 text-xs active">✎ Escrever questão</button>
+            <button type="button" id="aqModeTxtBtn" class="btn secondary !py-1.5 !px-3 text-xs">📄 Anexar .TXT / Colar lote</button>
+          </div>
+        </div>
+
+        <!-- Modo A: Escrever questão individual para a aula -->
+        <div id="aqFormPane" class="space-y-3">
+          <div class="grid md:grid-cols-3 gap-2.5">
+            <div><label class="label">Banca / Origem</label><input id="aqQInst" class="field" value="Aula HZ MED" placeholder="Ex: Revalida INEP / Aula HZ MED"></div>
+            <div><label class="label">Ano</label><input id="aqQYear" class="field" placeholder="Ex: 2025"></div>
+            <div><label class="label">Gabarito</label>
+              <select id="aqQAnswer" class="field">
+                <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option>
+              </select>
+            </div>
+          </div>
+          <div><label class="label">Enunciado da questão</label><textarea id="aqQStem" class="field" rows="3" placeholder="Digite ou cole o enunciado da questão..."></textarea></div>
+          <div class="grid md:grid-cols-2 gap-2.5">
+            <div><label class="label">Alternativa A</label><input id="aqQOptA" class="field" placeholder="Texto da alternativa A"></div>
+            <div><label class="label">Alternativa B</label><input id="aqQOptB" class="field" placeholder="Texto da alternativa B"></div>
+            <div><label class="label">Alternativa C</label><input id="aqQOptC" class="field" placeholder="Texto da alternativa C"></div>
+            <div><label class="label">Alternativa D</label><input id="aqQOptD" class="field" placeholder="Texto da alternativa D"></div>
+            <div class="md:col-span-2"><label class="label">Alternativa E (opcional)</label><input id="aqQOptE" class="field" placeholder="Opcional — deixe vazio se tiver 4 alternativas"></div>
+          </div>
+          <div><label class="label">Comentário / Explicação (opcional)</label><textarea id="aqQComment" class="field" rows="2" placeholder="Justificativa do gabarito..."></textarea></div>
+          <div class="flex justify-end gap-2">
+            <button type="button" id="aqQSaveSingleBtn" class="btn ok">💾 Salvar questão exclusiva nesta aula</button>
+          </div>
+        </div>
+
+        <!-- Modo B: Anexar .txt ou colar lote de questões -->
+        <div id="aqTxtPane" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="aqPickTxtBtn" class="btn secondary">📄 Selecionar arquivo(s) .TXT</button>
+            <span class="tiny muted">Ou cole abaixo várias questões no padrão A) B) C) D) + Gabarito:</span>
+          </div>
+          <textarea id="aqTxtArea" class="field" rows="6" placeholder="Cole questões em bloco ou anexe um arquivo .txt..."></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="aqTxtParsedCount" class="tiny muted font-bold">0 questão(ões) reconhecida(s)</span>
+            <button type="button" id="aqTxtImportBtn" class="btn primary">⬆ Importar questões exclusivas para esta aula</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="aqModalStatus" class="status">Pronto.</div>
+    </div>
+  </div>
 </div>
 <div id="aulaUpdateModal" class="hz-modal-backdrop hidden" style="z-index:9990" role="dialog" aria-modal="true" aria-labelledby="auModalVideoTitle">
   <div class="hz-update-modal-card">
@@ -984,7 +1133,8 @@ Conceito-chave: Sinais duros indicam exploração cirúrgica imediata.
 <input type="file" id="capJsonFile" accept="application/json,.json" multiple class="hidden">
 <input type="file" id="capTxtFile" accept=".txt,text/plain" multiple class="hidden">
 <input type="file" id="capPdfFile" accept=".pdf,application/pdf" multiple class="hidden">
-<input type="file" id="fcSheetFile" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
+<input type="file" id="fcSheetFile" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple class="hidden">
+<input type="file" id="aqTxtFileInput" accept=".txt,text/plain" multiple class="hidden">
 <input type="file" id="drivePdfFolderInput" webkitdirectory directory multiple class="hidden">
 <input type="file" id="drivePdfFilesInput" accept=".pdf,application/pdf" multiple class="hidden">
 <script>
@@ -1026,7 +1176,7 @@ async function verifyEditorAuth(){
 }
 const ALLOWED_TAGS=new Set(['P','BR','DIV','SPAN','H1','H2','H3','H4','H5','H6','UL','OL','LI','TABLE','CAPTION','COLGROUP','COL','THEAD','TBODY','TFOOT','TR','TD','TH','IMG','STRONG','EM','B','I','U','S','SUP','SUB','A','MARK','BLOCKQUOTE','HR','SMALL','CODE','PRE','FONT','CENTER']);
 const REMOVE_CONTENT=new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','FORM','INPUT','BUTTON','TEXTAREA','SELECT','OPTION','META','LINK','SVG','VIDEO','AUDIO']);
-const state={drafts:[],index:0,exams:[],openDbExams:new Set(),dbLoaded:false,editingExamId:'',editingQuestionId:'',editingExam:null,previewAnswered:false,activeTab:'editor',lastEditor:null,loading:false,summaries:[],summariesLoaded:false,editingSummaryId:'',flashcards:[],flashcardsLoaded:false,editingFlashcardId:'',fcSelectedIds:new Set(),fcSheetParsed:[],fcOpenSpecs:new Set(),aulasVideos:[],aulasSpecialties:[],aulasUpdatesMeta:{},aulasUpdatesHtmlCache:{},aulasUpdatesLoaded:false,auFilterMode:'all',auClosedSpecs:new Set(),editingAulaVideo:null,auPreviewOpen:false,auLastTableCell:null,runtimeErrors:[],lastAudit:null,drivePdfFolders:[],drivePdfRootFolderId:'',drivePdfSupportRootId:'',drivePdfFoldersLoaded:false,drivePdfQueue:[],drivePdfUploading:false};
+const state={drafts:[],index:0,exams:[],openDbExams:new Set(),dbLoaded:false,editingExamId:'',editingQuestionId:'',editingExam:null,editingModuleScope:'',previewAnswered:false,activeTab:'editor',lastEditor:null,loading:false,summaries:[],summariesLoaded:false,editingSummaryId:'',flashcards:[],flashcardsLoaded:false,editingFlashcardId:'',fcSelectedIds:new Set(),fcSheetParsed:[],fcOpenSpecs:new Set(),aulasVideos:[],aulasSpecialties:[],aulasCatalogRaw:null,aulasCourses:[],aulasOverrides:{},aulasNavCourseId:'',aulasNavSpecName:'',aulasNavModuleName:'',aulasModalVideo:null,aulasTabLoaded:false,aulasUpdatesMeta:{},aulasUpdatesHtmlCache:{},aulasUpdatesLoaded:false,auFilterMode:'all',auClosedSpecs:new Set(),editingAulaVideo:null,auPreviewOpen:false,auLastTableCell:null,runtimeErrors:[],lastAudit:null,drivePdfFolders:[],drivePdfRootFolderId:'',drivePdfSupportRootId:'',drivePdfFoldersLoaded:false,drivePdfQueue:[],drivePdfUploading:false};
 const $=id=>document.getElementById(id);
 function status(message,type=''){const el=$('editorStatus');if(el){el.className='status mt-4'+(type?' '+type:'');el.textContent=message;}if(state.activeTab==='capturador')capStatus(message,type);}
 function capStatus(message,type=''){const el=$('capStatus');if(!el)return;el.className='status mt-3'+(type?' '+type:'');el.textContent=message;}
@@ -1501,7 +1651,7 @@ function hasRichContent(value){return Boolean(cleanTextFromHtml(value)||/<img\b|
 function validateQuestion(q){const errors=[];if(!hasRichContent(q.stem))errors.push('enunciado');const options=q.alternatives.filter(x=>hasRichContent(x.texto));if(options.length<2)errors.push('ao menos duas alternativas (ex.: A–B, A–D ou A–E)');if(!q.answerKey||!options.some(x=>x.id===q.answerKey))errors.push('gabarito válido');if(!q.theme)errors.push('tema');return errors;}
 function slug(value){return keyText(value).replace(/ /g,'-').slice(0,70)||'revalida-inep';}
 function uid(){return 'hzq_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9);}
-function normalizeQuestionForBackend(q,exam,number){const options=q.alternatives.filter(x=>x.id&&hasRichContent(x.texto)).map(x=>({id:x.id,texto:normalizeQuestionRich(x.texto),correta:x.id===q.answerKey}));const themeStr=String(q.theme||'').trim();const firstSeg=themeStr.split('|').map(x=>x.trim()).filter(Boolean)[0]||'';const derivedSpecialty=String(q.specialty||firstSeg||exam.specialty||'').trim();return {id:q.id||`${exam.id}:${uid()}`,number:Number(number||q.number)||1,stem:normalizeQuestionRich(q.stem),plainText:cleanTextFromHtml(q.stem),alternatives:options,answerKey:String(q.answerKey||'').toUpperCase(),theme:themeStr,specialty:derivedSpecialty,institution:String(q.institution||exam.institution||''),year:String(q.year||exam.year||''),commentary:normalizeQuestionRich(q.commentary),videoUrl:String(q.videoUrl||''),richStyleVersion:2,moduleScope:String(exam.moduleScope||'database')};}
+function normalizeQuestionForBackend(q,exam,number){const options=q.alternatives.filter(x=>x.id&&hasRichContent(x.texto)).map(x=>({id:x.id,texto:normalizeQuestionRich(x.texto),correta:x.id===q.answerKey}));const themeStr=String(q.theme||'').trim();const firstSeg=themeStr.split('|').map(x=>x.trim()).filter(Boolean)[0]||'';const derivedSpecialty=String(q.specialty||firstSeg||exam.specialty||'').trim();const out={id:q.id||`${exam.id}:${uid()}`,number:Number(number||q.number)||1,stem:normalizeQuestionRich(q.stem),plainText:cleanTextFromHtml(q.stem),alternatives:options,answerKey:String(q.answerKey||'').toUpperCase(),theme:themeStr,specialty:derivedSpecialty,institution:String(q.institution||exam.institution||''),year:String(q.year||exam.year||''),commentary:normalizeQuestionRich(q.commentary),videoUrl:String(q.videoUrl||''),richStyleVersion:2,moduleScope:String(q.moduleScope||exam.moduleScope||'database')};if(q.targetVideoId)out.targetVideoId=String(q.targetVideoId);return out;}
 async function apiCall(action,params={},timeout=120000){
   const token=getEditorSessionToken();
   if(!token){openEditorAuthGate('Faça login para acessar o servidor.');throw new Error('Sessão não autenticada.');}
@@ -1710,13 +1860,13 @@ function renderDatabase(){
   });
   if(!root.children.length)root.innerHTML='<div class="panel p-8 text-center text-sm muted">Nenhuma questão corresponde à busca atual.</div>';
 }
-function loadQuestionForEdit(examId,questionId){const exam=state.exams.find(x=>String(x.id)===String(examId));if(!exam)return;const q=exam.questions.find(x=>String(x.id||x.number)===String(questionId));if(!q)return;state.editingExamId=exam.id;state.editingQuestionId=q.id;state.editingExam=JSON.parse(JSON.stringify(exam));const legacyRich=Number(q.richStyleVersion||0)<2;const normalizeLoadedRich=legacyRich?normalizeImportedQuestionRich:normalizeQuestionRich;const mapped={id:q.id,number:q.number||1,stem:normalizeLoadedRich(q.stem||q.enunciado||''),alternatives:(q.alternatives||q.options||[]).map(x=>({id:x.id||x.letter,texto:normalizeLoadedRich(x.texto||x.text||''),correta:!!x.correta})),answerKey:q.answerKey||q.gabarito||'',commentary:normalizeLoadedRich(q.commentary||q.comentario||''),videoUrl:q.videoUrl||q.vimeoUrl||'',institution:q.institution||q.instituicao||exam.institution||'',year:q.year||q.ano||exam.year||'',theme:q.theme||q.tema||'',specialty:q.specialty||'',richStyleVersion:2};while(mapped.alternatives.length<2)mapped.alternatives.push({id:String.fromCharCode(65+mapped.alternatives.length),texto:''});state.drafts=[mapped];state.index=0;$('groupTitle').value=exam.title||'';$('shareWithBqhz').checked=(exam.moduleScope||'shared')!=='database';switchTab('editor');renderForm();status(`Editando questão ${mapped.number} de “${exam.title}”. Salve para publicar a alteração.`,'warn');}
+function loadQuestionForEdit(examId,questionId){const exam=state.exams.find(x=>String(x.id)===String(examId));if(!exam)return;const q=exam.questions.find(x=>String(x.id||x.number)===String(questionId));if(!q)return;state.editingExamId=exam.id;state.editingQuestionId=q.id;state.editingExam=JSON.parse(JSON.stringify(exam));state.editingModuleScope=String(q.moduleScope||exam.moduleScope||'').toLowerCase();const legacyRich=Number(q.richStyleVersion||0)<2;const normalizeLoadedRich=legacyRich?normalizeImportedQuestionRich:normalizeQuestionRich;const mapped={id:q.id,number:q.number||1,stem:normalizeLoadedRich(q.stem||q.enunciado||''),alternatives:(q.alternatives||q.options||[]).map(x=>({id:x.id||x.letter,texto:normalizeLoadedRich(x.texto||x.text||''),correta:!!x.correta})),answerKey:q.answerKey||q.gabarito||'',commentary:normalizeLoadedRich(q.commentary||q.comentario||''),videoUrl:q.videoUrl||q.vimeoUrl||'',institution:q.institution||q.instituicao||exam.institution||'',year:q.year||q.ano||exam.year||'',theme:q.theme||q.tema||'',specialty:q.specialty||'',targetVideoId:q.targetVideoId||'',moduleScope:state.editingModuleScope||'shared',richStyleVersion:2};while(mapped.alternatives.length<2)mapped.alternatives.push({id:String.fromCharCode(65+mapped.alternatives.length),texto:''});state.drafts=[mapped];state.index=0;$('groupTitle').value=exam.title||'';$('shareWithBqhz').checked=(exam.moduleScope||'shared')!=='database';switchTab('editor');renderForm();status(`Editando questão ${mapped.number} de “${exam.title}”. Salve para publicar a alteração.`,'warn');}
 async function saveDrafts(){
   syncCurrentForm();
   if(!state.drafts.length){status('Não há questões para enviar.','warn');return;}
   const invalid=state.drafts.map((q,i)=>({i,errors:validateQuestion(q)})).filter(x=>x.errors.length);
   if(invalid.length){status(`Revise as questões: ${invalid.map(x=>`Q${x.i+1}: ${x.errors.join(', ')}`).join(' · ')}`,'err');return;}
-  const groupTitle=$('groupTitle').value.trim()||'Revalida - INEP',institution=$('sourceName').value.trim()||'Revalida - INEP',year=$('year').value.trim(),scope=$('shareWithBqhz').checked?'shared':'database';
+  const groupTitle=$('groupTitle').value.trim()||'Revalida - INEP',institution=$('sourceName').value.trim()||'Revalida - INEP',year=$('year').value.trim(),scope=(state.editingModuleScope==='aulas'||state.editingExam?.moduleScope==='aulas')?'aulas':($('shareWithBqhz').checked?'shared':'database');
   $('saveQuestions').disabled=true;
   if($('capSaveBtn'))$('capSaveBtn').disabled=true;
   setUploadProgress('question',{percent:2,label:'Preparando envio das questões…',detail:`${state.drafts.length} questão(ões) serão enviadas para “${groupTitle}”.`});
@@ -1818,8 +1968,8 @@ function deleteQuestion(examId,questionId){
     }
   });
 }
-function switchTab(tab){if(!getEditorSessionToken()){openEditorAuthGate('Faça login para acessar esta área.');return;}state.activeTab=tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab||(tab==='audit'&&x.dataset.tab==='database')));$('paneEditor').classList.toggle('hidden',tab!=='editor');$('paneCapturador').classList.toggle('hidden',tab!=='capturador');$('paneDatabase').classList.toggle('hidden',tab!=='database');$('paneAudit')?.classList.toggle('hidden',tab!=='audit');$('paneSummaries').classList.toggle('hidden',tab!=='summaries');$('paneFlashcards')?.classList.toggle('hidden',tab!=='flashcards');$('paneUpdates')?.classList.toggle('hidden',tab!=='updates');if(tab==='capturador'){renderCapturadorPreview();}if((tab==='database'||tab==='audit')&&!state.dbLoaded){loadRemoteDatabase();}else if(tab==='audit'){renderDatabaseAudit();}if(tab==='summaries'){if(!state.summariesLoaded)loadRemoteSummaries();if(!state.drivePdfFoldersLoaded)loadDrivePdfFolders();}if(tab==='flashcards'&&!state.flashcardsLoaded)loadRemoteFlashcards();if(tab==='updates'&&!state.aulasUpdatesLoaded)loadAulasUpdatesTab();}
-function addQuestion(){syncCurrentForm();state.editingExamId='';state.editingQuestionId='';state.editingExam=null;state.drafts.push(makeBlankQuestion(state.drafts.length+1));state.index=state.drafts.length-1;renderForm();status('Nova questão criada. Preencha os campos e salve.');}
+function switchTab(tab){if(!getEditorSessionToken()){openEditorAuthGate('Faça login para acessar esta área.');return;}state.activeTab=tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab||(tab==='audit'&&x.dataset.tab==='database')));$('paneEditor').classList.toggle('hidden',tab!=='editor');$('paneCapturador').classList.toggle('hidden',tab!=='capturador');$('paneDatabase').classList.toggle('hidden',tab!=='database');$('paneAudit')?.classList.toggle('hidden',tab!=='audit');$('paneSummaries').classList.toggle('hidden',tab!=='summaries');$('paneFlashcards')?.classList.toggle('hidden',tab!=='flashcards');$('paneUpdates')?.classList.toggle('hidden',tab!=='updates');$('paneAulas')?.classList.toggle('hidden',tab!=='aulas');if(tab==='capturador'){renderCapturadorPreview();}if((tab==='database'||tab==='audit')&&!state.dbLoaded){loadRemoteDatabase();}else if(tab==='audit'){renderDatabaseAudit();}if(tab==='summaries'){if(!state.summariesLoaded)loadRemoteSummaries();if(!state.drivePdfFoldersLoaded)loadDrivePdfFolders();}if(tab==='flashcards'&&!state.flashcardsLoaded)loadRemoteFlashcards();if(tab==='updates'&&!state.aulasUpdatesLoaded)loadAulasUpdatesTab();if(tab==='aulas'&&!state.aulasTabLoaded)loadAulasManagerTab();}
+function addQuestion(){syncCurrentForm();state.editingExamId='';state.editingQuestionId='';state.editingExam=null;state.editingModuleScope='';state.drafts.push(makeBlankQuestion(state.drafts.length+1));state.index=state.drafts.length-1;renderForm();status('Nova questão criada. Preencha os campos e salve.');}
 function changeQuestion(delta){syncCurrentForm();state.index=Math.max(0,Math.min(state.drafts.length-1,state.index+delta));renderForm();}
 function validateAll(){syncCurrentForm();const q=getCurrent();if(!q){status('Nenhuma questão selecionada.','warn');return;}const errors=validateQuestion(q);status(errors.length?'Faltam: '+errors.join(', '):'Enunciado, alternativas, gabarito e tema estão preenchidos. Confira o conteúdo antes de publicar.',errors.length?'warn':'ok');}
 $('parseText').addEventListener('click',parsePastedText);$('clearPaste').addEventListener('click',()=>{$('pasteInput').value='';$('richPasteInput').innerHTML='';$('parseSummary').textContent='Nenhuma questão importada.';});$('prevQuestion').addEventListener('click',()=>changeQuestion(-1));$('nextQuestion').addEventListener('click',()=>changeQuestion(1));$('addOption').addEventListener('click',()=>{const q=getCurrent();if(!q||q.alternatives.length>=5)return;q.alternatives.push({id:String.fromCharCode(65+q.alternatives.length),texto:''});renderOptions();});$('removeOption').addEventListener('click',()=>{const q=getCurrent();if(!q||q.alternatives.length<=2)return;const removed=q.alternatives.pop();if(q.answerKey===removed.id)q.answerKey='';renderOptions();});
@@ -3407,13 +3557,21 @@ function fcRenderDatabase(){
   }
 
   const bySpec=new Map();
+  const bySpecNorm=new Map();
   visible.forEach(c=>{
-    const sk=c.specialty;
-    if(!bySpec.has(sk))bySpec.set(sk,{specialty:sk,meta:fcSpecMeta(sk),themes:new Map(),count:0});
-    const sg=bySpec.get(sk);
+    const rawSk=String(c.specialty||'Geral').trim()||'Geral';
+    const normSk=fcNorm(rawSk);
+    const canonSk=bySpecNorm.get(normSk)||rawSk;
+    bySpecNorm.set(normSk,canonSk);
+    if(!bySpec.has(canonSk))bySpec.set(canonSk,{specialty:canonSk,meta:fcSpecMeta(canonSk),themes:new Map(),themesNorm:new Map(),count:0});
+    const sg=bySpec.get(canonSk);
     sg.count++;
-    if(!sg.themes.has(c.theme))sg.themes.set(c.theme,[]);
-    sg.themes.get(c.theme).push(c);
+    const rawTk=String(c.theme||'Revisão').trim()||'Revisão';
+    const normTk=fcNorm(rawTk);
+    const canonTk=sg.themesNorm.get(normTk)||rawTk;
+    sg.themesNorm.set(normTk,canonTk);
+    if(!sg.themes.has(canonTk))sg.themes.set(canonTk,[]);
+    sg.themes.get(canonTk).push(c);
   });
 
   container.innerHTML=Array.from(bySpec.values()).map(sg=>{
@@ -3486,16 +3644,52 @@ async function loadRemoteFlashcards(){
   }
 }
 
+function fcCanonicalMatchCards(cards){
+  const existingSpecByNorm=new Map();
+  const existingThemeByNorm=new Map();
+  const existingCardKeys=new Set();
+  (state.flashcards||[]).forEach(c=>{
+    const sp=String(c.specialty||'').trim();
+    const th=String(c.theme||'').trim();
+    const ns=fcNorm(sp);
+    const nt=fcNorm(th);
+    if(ns&&!existingSpecByNorm.has(ns))existingSpecByNorm.set(ns,sp);
+    if(ns&&nt&&!existingThemeByNorm.has(`${ns}::${nt}`))existingThemeByNorm.set(`${ns}::${nt}`,th);
+    existingCardKeys.add(`${ns}::${nt}::${fcNorm(c.question)}`);
+  });
+  const batchSpecByNorm=new Map();
+  const batchThemeByNorm=new Map();
+  const seenKeys=new Set();
+  const out=[];
+  (Array.isArray(cards)?cards:[]).forEach(raw=>{
+    const spIn=String(raw?.specialty||'Geral').trim().replace(/\s+/g,' ')||'Geral';
+    const thIn=String(raw?.theme||'Revisão').trim().replace(/\s+/g,' ')||'Revisão';
+    const ns=fcNorm(spIn);
+    const nt=fcNorm(thIn);
+    const canonSpec=existingSpecByNorm.get(ns)||batchSpecByNorm.get(ns)||spIn;
+    batchSpecByNorm.set(ns,canonSpec);
+    const canonTheme=existingThemeByNorm.get(`${ns}::${nt}`)||batchThemeByNorm.get(`${ns}::${nt}`)||thIn;
+    batchThemeByNorm.set(`${ns}::${nt}`,canonTheme);
+    const dedupKey=`${ns}::${nt}::${fcNorm(raw?.question)}`;
+    if(!raw?.question||!raw?.answerText||seenKeys.has(dedupKey)||(!raw?.id&&existingCardKeys.has(dedupKey)))return;
+    seenKeys.add(dedupKey);
+    out.push({...raw,specialty:canonSpec,theme:canonTheme});
+  });
+  return out;
+}
+
 async function fcUploadCardsInChunks(cards,labelPrefix='Importando'){
-  if(!Array.isArray(cards)||!cards.length)throw new Error('Nenhum flashcard válido para enviar.');
-  setFcProgress({visible:true,percent:5,label:`${labelPrefix} (${cards.length} flashcards)…`,detail:'Preparando envio ao Google Apps Script…'});
+  const normalizedCards=fcCanonicalMatchCards(cards);
+  const uploadList=normalizedCards.length?normalizedCards:cards;
+  if(!Array.isArray(uploadList)||!uploadList.length)throw new Error('Nenhum flashcard novo para enviar (todos os cards já existem no mesmo tema).');
+  setFcProgress({visible:true,percent:5,label:`${labelPrefix} (${uploadList.length} flashcards)…`,detail:'Preparando envio ao Google Apps Script…'});
   const CHUNK_SIZE=80;
   let totalDone=0;
   let useSingleFallback=false;
-  for(let i=0;i<cards.length;i+=CHUNK_SIZE){
-    const chunk=cards.slice(i,i+CHUNK_SIZE);
-    const pct=10+Math.round((i/cards.length)*80);
-    setFcProgress({visible:true,percent:pct,label:`Enviando lote ${Math.floor(i/CHUNK_SIZE)+1}…`,detail:`${totalDone} de ${cards.length} flashcards salvos…`});
+  for(let i=0;i<uploadList.length;i+=CHUNK_SIZE){
+    const chunk=uploadList.slice(i,i+CHUNK_SIZE);
+    const pct=10+Math.round((i/uploadList.length)*80);
+    setFcProgress({visible:true,percent:pct,label:`Enviando lote ${Math.floor(i/CHUNK_SIZE)+1}…`,detail:`${totalDone} de ${uploadList.length} flashcards salvos…`});
     if(!useSingleFallback){
       try{
         await apiCall('saveCardsBatch',{cards:chunk},90000);
@@ -3513,7 +3707,7 @@ async function fcUploadCardsInChunks(cards,labelPrefix='Importando'){
       await apiCall('saveCard',{data:chunk[k]},30000);
       totalDone++;
       if(k%5===0||k===chunk.length-1){
-        setFcProgress({visible:true,percent:10+Math.round((totalDone/cards.length)*82),label:`Salvando ${totalDone}/${cards.length}…`,detail:'Modo compatível card por card…'});
+        setFcProgress({visible:true,percent:10+Math.round((totalDone/uploadList.length)*82),label:`Salvando ${totalDone}/${uploadList.length}…`,detail:'Modo compatível card por card…'});
       }
     }
   }
@@ -3615,42 +3809,52 @@ async function fcEnsureSheetJs(){
   return window.XLSX;
 }
 
-async function fcHandleSheetFile(file){
-  if(!file)return;
-  const name=String(file.name||'').toLowerCase();
+async function fcHandleSheetFiles(fileList){
+  const files=Array.from(fileList||[]).filter(Boolean);
+  if(!files.length)return;
   try{
-    fcStatus(`Lendo "${file.name}"…`);
-    let rows=[];
-    if(name.endsWith('.csv')||name.endsWith('.tsv')||name.endsWith('.txt')){
-      const text=await file.text();
-      rows=fcParseCsvRows(text);
-    }else{
-      const XLSX=await fcEnsureSheetJs();
-      const buf=await file.arrayBuffer();
-      const wb=XLSX.read(buf,{type:'array'});
-      const firstSheet=wb.SheetNames[0];
-      if(!firstSheet)throw new Error('Planilha sem abas.');
-      rows=XLSX.utils.sheet_to_json(wb.Sheets[firstSheet],{header:1,defval:''});
+    let accumulated=[];
+    const loadedNames=[];
+    for(let fIdx=0;fIdx<files.length;fIdx++){
+      const file=files[fIdx];
+      const name=String(file.name||'').toLowerCase();
+      fcStatus(`Lendo planilha ${fIdx+1}/${files.length}: "${file.name}"…`);
+      let rows=[];
+      if(name.endsWith('.csv')||name.endsWith('.tsv')||name.endsWith('.txt')){
+        const text=await file.text();
+        rows=fcParseCsvRows(text);
+      }else{
+        const XLSX=await fcEnsureSheetJs();
+        const buf=await file.arrayBuffer();
+        const wb=XLSX.read(buf,{type:'array'});
+        const firstSheet=wb.SheetNames[0];
+        if(!firstSheet)throw new Error(`Planilha "${file.name}" sem abas.`);
+        rows=XLSX.utils.sheet_to_json(wb.Sheets[firstSheet],{header:1,defval:''});
+      }
+      const parsed=fcExtractCardsFromRows(rows);
+      if(parsed.length){
+        accumulated.push(...parsed);
+        loadedNames.push(`${file.name} (${parsed.length})`);
+      }
     }
-    const cards=fcExtractCardsFromRows(rows);
-    if(!cards.length)throw new Error('Nenhum flashcard válido foi encontrado nesta planilha.');
-    state.fcSheetParsed=cards;
+    if(!accumulated.length)throw new Error('Nenhum flashcard válido foi encontrado nos arquivos selecionados.');
+    const combined=fcCanonicalMatchCards([...(state.fcSheetParsed||[]),...accumulated]);
+    state.fcSheetParsed=combined;
     $('fcClearSheetBtn')?.classList.remove('hidden');
     $('fcSheetPreviewWrap')?.classList.remove('hidden');
-    if($('fcSheetSummary'))$('fcSheetSummary').textContent=`${cards.length} flashcard(s) lido(s) de "${file.name}" e pronto(s) para importar:`;
+    const uniqueGroups=new Set(combined.map(c=>`${c.specialty} :: ${c.theme}`));
+    if($('fcSheetSummary'))$('fcSheetSummary').textContent=`${combined.length} flashcard(s) novo(s) acumulado(s) de ${loadedNames.length} arquivo(s) (${uniqueGroups.size} grupo(s) tema/especialidade): ${loadedNames.join(' · ')}`;
     if($('fcSheetSampleList')){
-      $('fcSheetSampleList').innerHTML=cards.slice(0,4).map((c,i)=>`
+      $('fcSheetSampleList').innerHTML=combined.slice(0,6).map((c,i)=>`
         <div class="rounded-lg p-2 border border-white/10 bg-black/25">
           <div><b>#${i+1}</b> [${fcEsc(c.specialty)} · ${fcEsc(c.theme)}] ${fcEsc(c.question.slice(0,110))}${c.question.length>110?'…':''}</div>
           <div class="text-emerald-300">↳ ${fcEsc(c.answerText.slice(0,110))}${c.answerText.length>110?'…':''}</div>
         </div>
-      `).join('')+(cards.length>4?`<div class="tiny muted">+ ${cards.length-4} outros flashcards…</div>`:'');
+      `).join('')+(combined.length>6?`<div class="tiny muted">+ ${combined.length-6} outros flashcards…</div>`:'');
     }
-    fcStatus(`${cards.length} flashcard(s) pronto(s) para importação.`,'ok');
+    fcStatus(`${combined.length} flashcard(s) pronto(s) para importação.`,'ok');
   }catch(e){
-    state.fcSheetParsed=[];
-    $('fcSheetPreviewWrap')?.classList.add('hidden');
-    fcStatus(e?.message||'Erro ao ler planilha.','err');
+    fcStatus(e?.message||'Erro ao ler planilhas.','err');
   }
 }
 
@@ -3832,10 +4036,16 @@ $('fcDeleteAllBtn')?.addEventListener('click',()=>{
 
 $('fcChooseSheetBtn')?.addEventListener('click',()=>$('fcSheetFile')?.click());
 $('fcSheetFile')?.addEventListener('change',e=>{
-  const file=e.target.files&&e.target.files[0];
+  const files=e.target.files?Array.from(e.target.files):[];
   e.target.value='';
-  if(file)fcHandleSheetFile(file);
+  if(files.length)fcHandleSheetFiles(files);
 });
+const _fcDz=$('fcSheetDropzone');
+if(_fcDz){
+  ['dragenter','dragover'].forEach(ev=>_fcDz.addEventListener(ev,e=>{e.preventDefault();_fcDz.classList.add('border-purple-400');}));
+  ['dragleave','drop'].forEach(ev=>_fcDz.addEventListener(ev,e=>{e.preventDefault();_fcDz.classList.remove('border-purple-400');}));
+  _fcDz.addEventListener('drop',e=>{const files=e.dataTransfer?.files?Array.from(e.dataTransfer.files):[];if(files.length)fcHandleSheetFiles(files);});
+}
 $('fcClearSheetBtn')?.addEventListener('click',()=>{
   state.fcSheetParsed=[];
   $('fcSheetPreviewWrap')?.classList.add('hidden');
@@ -4937,6 +5147,499 @@ $('drivePdfTreePreview')?.addEventListener('click',e=>{
   }
 });
 $('drivePdfStartUploadBtn')?.addEventListener('click',startDrivePdfUpload);
+
+// ============================================================================
+// ABA AULAS (CURSOS -> ESPECIALIDADES -> PASTAS -> QUESTÕES EXCLUSIVAS)
+// ============================================================================
+function aqStatus(msg,type=''){
+  const el=$('aqStatus');if(!el)return;
+  el.className='status mt-4'+(type?' '+type:'');
+  el.textContent=msg;
+}
+function aqModalStatus(msg,type=''){
+  const el=$('aqModalStatus');if(!el)return;
+  el.className='status'+(type?' '+type:'');
+  el.textContent=msg;
+}
+function aqNormStr(v){
+  return String(v||'').replace(/\.(mp4|m4v|mov|webm|mkv|avi|pdf)$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+}
+function aqIsSpecialtyName(name){
+  const s=aqNormStr(name);
+  return /(cirurgia|clinica medica|clinica|ginecologia|obstetricia|pediatria|saude coletiva|preventiva|familia e comunidade|saude mental|psiquiatria)/.test(s);
+}
+function aqBuildCourseTree(catalog){
+  const rawSpecs=Array.isArray(catalog?.specialties)?catalog.specialties:[];
+  const courses=[];
+  const allVideos=[];
+  const seen=new Set();
+  rawSpecs.forEach((sp,spIdx)=>{
+    const spFolders=Array.isArray(sp?.folders)?sp.folders:[];
+    const isWrapper=spFolders.some(f=>aqIsSpecialtyName(f?.name))&&!aqIsSpecialtyName(sp?.name);
+    if(isWrapper){
+      const specMap=new Map();
+      spFolders.forEach(fld=>{
+        const specName=String(fld?.name||'Geral');
+        if(!specMap.has(specName))specMap.set(specName,{name:specName,shortTag:sp.shortTag||'HZ',modules:new Map()});
+        const specNode=specMap.get(specName);
+        (fld?.videos||[]).forEach(v=>{
+          const id=String(v?.id||'').trim();
+          if(!id||seen.has(id))return;
+          seen.add(id);
+          const themeStr=String(v?.theme||'').trim();
+          const parts=themeStr.split('/').map(x=>x.trim()).filter(Boolean);
+          const modName=parts[0]||specName;
+          const subTheme=parts.slice(1).join(' / ')||parts[0]||'';
+          if(!specNode.modules.has(modName))specNode.modules.set(modName,[]);
+          const item={
+            id,
+            courseId:String(sp.id||`c_${spIdx}`),
+            courseName:String(sp.name||'Curso'),
+            specialtyName:specName,
+            moduleName:modName,
+            theme:subTheme||modName,
+            title:String(v?.title||'Aula sem título'),
+            folderId:String(fld?.id||''),
+            folderName:specName
+          };
+          specNode.modules.get(modName).push(item);
+          allVideos.push(item);
+        });
+      });
+      courses.push({
+        id:String(sp.id||`c_${spIdx}`),
+        name:String(sp.name||'Curso'),
+        specialties:Array.from(specMap.values()).map(sn=>({name:sn.name,modules:Array.from(sn.modules.entries()).map(([mName,videos])=>({name:mName,videos}))}))
+      });
+    }else{
+      let defaultCourse=courses.find(c=>c.id==='__default__');
+      if(!defaultCourse){defaultCourse={id:'__default__',name:catalog?.folderName||'Acervo Completo',specialties:[]};courses.push(defaultCourse);}
+      const modules=spFolders.map(fld=>{
+        const modName=String(fld?.name||'Geral');
+        const vids=[];
+        (fld?.videos||[]).forEach(v=>{
+          const id=String(v?.id||'').trim();
+          if(!id||seen.has(id))return;
+          seen.add(id);
+          const item={
+            id,
+            courseId:defaultCourse.id,
+            courseName:defaultCourse.name,
+            specialtyName:String(sp?.name||'Outras'),
+            moduleName:modName,
+            theme:String(v?.theme||modName),
+            title:String(v?.title||'Aula sem título'),
+            folderId:String(fld?.id||''),
+            folderName:modName
+          };
+          vids.push(item);
+          allVideos.push(item);
+        });
+        return {name:modName,videos:vids};
+      }).filter(m=>m.videos.length>0);
+      if(modules.length)defaultCourse.specialties.push({name:String(sp?.name||'Outras'),modules});
+    }
+  });
+  return {courses,allVideos};
+}
+let _aqBankEntriesCache={examsRef:null,entries:[]};
+function aqGetAllQuestions(){
+  if(_aqBankEntriesCache.examsRef===state.exams)return _aqBankEntriesCache.entries;
+  const out=[];
+  (state.exams||[]).forEach(exam=>{
+    (exam?.questions||[]).forEach(q=>{
+      if(!q||q.id==null)return;
+      const scope=String(q.moduleScope||exam.moduleScope||'shared').toLowerCase();
+      const tagStr=aqNormStr(`${q.theme||q.tema||''} ${q.specialty||''} ${q.subtema||''}`);
+      const tokens=new Set(tagStr.split(' ').filter(t=>t.length>=3));
+      out.push({q,exam,id:String(q.id),scope,targetVideoId:String(q.targetVideoId||'').trim(),tagStr,tokens});
+    });
+  });
+  _aqBankEntriesCache={examsRef:state.exams,entries:out};
+  return out;
+}
+function aqResolveQuestionsForVideo(video){
+  const allEntries=aqGetAllQuestions();
+  const byId=new Map(allEntries.map(e=>[e.id,e]));
+  const vid=String(video?.id||'').trim();
+  const ov=state.aulasOverrides?.[vid]||{includeIds:[],excludeIds:[]};
+  const excSet=new Set((ov.excludeIds||[]).map(String));
+  const incList=(ov.includeIds||[]).map(String).filter(id=>!excSet.has(id)&&byId.has(id));
+
+  const exclusiveEntries=allEntries.filter(e=>e.scope==='aulas'&&e.targetVideoId===vid&&!excSet.has(e.id));
+  const seen=new Set([...exclusiveEntries.map(e=>e.id),...incList]);
+  const includedEntries=incList.filter(id=>!exclusiveEntries.some(e=>e.id===id)).map(id=>byId.get(id)).filter(Boolean);
+
+  const vTokens=Array.from(new Set(aqNormStr(`${video.theme||''} ${video.title||''}`).split(' ').filter(t=>t.length>=4&&!new Set(['introducao','clinica','tratamento','diagnostico','abordagem','principais','sintomas','cirurgia','medica','pediatria']).has(t))));
+  const bankScored=[];
+  if(vTokens.length>0){
+    allEntries.forEach(e=>{
+      if(e.scope==='aulas'||e.scope==='database'||seen.has(e.id)||excSet.has(e.id))return;
+      let score=0;
+      vTokens.forEach(tok=>{if(e.tokens.has(tok))score+=25;});
+      const modTokens=aqNormStr(video.moduleName||'').split(' ').filter(t=>t.length>=4);
+      modTokens.forEach(tok=>{if(e.tokens.has(tok))score+=10;});
+      if(score>=35)bankScored.push({entry:e,score});
+    });
+    bankScored.sort((a,b)=>b.score-a.score);
+  }
+  const matchedBank=bankScored.slice(0,Math.max(0,15-exclusiveEntries.length-includedEntries.length)).map(x=>x.entry);
+  const combined=[...exclusiveEntries,...includedEntries,...matchedBank];
+  return {
+    exclusiveEntries,
+    includedEntries,
+    matchedBank,
+    combined,
+    isCustomized:exclusiveEntries.length>0||includedEntries.length>0||excSet.size>0
+  };
+}
+async function loadAulasManagerTab({syncDrive=false}={}){
+  try{
+    aqStatus(syncDrive?'Sincronizando Google Drive e carregando banco de questões…':'Carregando cursos, videoaulas e banco de questões…');
+    if(!state.dbLoaded){await loadRemoteDatabase();}
+    const [catRes,ovRes]=await Promise.all([
+      apiCall(syncDrive?'syncAulasDrive':'getAulasCatalog',{},syncDrive?180000:60000),
+      apiCall('getAulasQuestionOverrides',{},45000).catch(()=>({ok:false,overrides:{}}))
+    ]);
+    const catalog=catRes?.catalog||{};
+    state.aulasCatalogRaw=catalog;
+    state.aulasOverrides=(ovRes&&ovRes.overrides&&typeof ovRes.overrides==='object')?ovRes.overrides:{};
+    const tree=aqBuildCourseTree(catalog);
+    state.aulasCourses=tree.courses;
+    state.aulasVideos=tree.allVideos;
+    state.aulasTabLoaded=true;
+    renderAulasManagerBrowser();
+    aqStatus(`Carregado: ${tree.courses.length} curso(s) e ${tree.allVideos.length} videoaula(s). Clique em um curso/aula para gerenciar suas questões.`,'ok');
+  }catch(e){
+    aqStatus(e?.message||'Erro ao carregar gestor de aulas.','err');
+  }
+}
+function aqUpdateStats(){
+  let withQ=0,zeroQ=0;
+  state.aulasVideos.forEach(v=>{
+    const c=aqResolveQuestionsForVideo(v).combined.length;
+    if(c>0)withQ++;else zeroQ++;
+  });
+  if($('aqStatCourses'))$('aqStatCourses').textContent=String(state.aulasCourses.length);
+  if($('aqStatVideos'))$('aqStatVideos').textContent=String(state.aulasVideos.length);
+  if($('aqStatWithQ'))$('aqStatWithQ').textContent=String(withQ);
+  if($('aqStatZeroQ'))$('aqStatZeroQ').textContent=String(zeroQ);
+}
+function renderAulasManagerBrowser(){
+  aqUpdateStats();
+  const root=$('aqBrowserRoot'),bc=$('aqBreadcrumbs');
+  if(!root||!bc)return;
+  const search=aqNormStr($('aqSearchInput')?.value||'');
+  const filter=$('aqZeroFilter')?.value||'all';
+
+  const curCourse=state.aulasCourses.find(c=>c.id===state.aulasNavCourseId)||null;
+  const curSpec=curCourse?.specialties?.find(s=>s.name===state.aulasNavSpecName)||null;
+  const curMod=curSpec?.modules?.find(m=>m.name===state.aulasNavModuleName)||null;
+
+  const crumbs=[`<button type="button" class="underline text-purple-300" data-aq-crumb="root">Cursos (${state.aulasCourses.length})</button>`];
+  if(curCourse)crumbs.push(`<span class="muted">›</span><button type="button" class="underline text-purple-300" data-aq-crumb="course">${fcEsc(curCourse.name)}</button>`);
+  if(curSpec)crumbs.push(`<span class="muted">›</span><button type="button" class="underline text-purple-300" data-aq-crumb="spec">${fcEsc(curSpec.name)}</button>`);
+  if(curMod)crumbs.push(`<span class="muted">›</span><span class="text-white">${fcEsc(curMod.name)}</span>`);
+  bc.innerHTML=crumbs.join(' ');
+
+  if(search||filter!=='all'){
+    const list=state.aulasVideos.filter(v=>{
+      if(curCourse&&v.courseId!==curCourse.id)return false;
+      if(curSpec&&v.specialtyName!==curSpec.name)return false;
+      if(curMod&&v.moduleName!==curMod.name)return false;
+      if(search&&!aqNormStr(`${v.title} ${v.theme} ${v.moduleName} ${v.specialtyName}`).includes(search))return false;
+      const res=aqResolveQuestionsForVideo(v);
+      if(filter==='zero'&&res.combined.length>0)return false;
+      if(filter==='with'&&res.combined.length===0)return false;
+      if(filter==='custom'&&!res.isCustomized)return false;
+      return true;
+    }).slice(0,250);
+    if(!list.length){root.innerHTML='<div class="panel p-6 text-center muted">Nenhuma videoaula encontrada com esse filtro.</div>';return;}
+    root.innerHTML=`<div class="space-y-2">${list.map(v=>aqRenderVideoRow(v)).join('')}</div>`;
+    return;
+  }
+
+  if(!curCourse){
+    root.innerHTML=`<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3">${state.aulasCourses.map(c=>{
+      const vTotal=c.specialties.reduce((a,s)=>a+s.modules.reduce((b,m)=>b+m.videos.length,0),0);
+      return `<button type="button" data-aq-open-course="${fcEsc(c.id)}" class="panel p-4 text-left hover:border-purple-400 transition">
+        <div class="pill mb-2">CURSO</div>
+        <div class="text-base font-black text-white">${fcEsc(c.name)}</div>
+        <div class="tiny muted mt-1">${c.specialties.length} especialidade(s) · ${vTotal} aula(s)</div>
+      </button>`;
+    }).join('')}</div>`;
+    return;
+  }
+  if(!curSpec){
+    root.innerHTML=`<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3">${curCourse.specialties.map(s=>{
+      const vTotal=s.modules.reduce((a,m)=>a+m.videos.length,0);
+      return `<button type="button" data-aq-open-spec="${fcEsc(s.name)}" class="panel p-4 text-left hover:border-purple-400 transition">
+        <div class="pill mb-2">ESPECIALIDADE</div>
+        <div class="text-base font-black text-white">${fcEsc(s.name)}</div>
+        <div class="tiny muted mt-1">${s.modules.length} área(s) · ${vTotal} aula(s)</div>
+      </button>`;
+    }).join('')}</div>`;
+    return;
+  }
+  if(!curMod){
+    root.innerHTML=`<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3">${curSpec.modules.map(m=>{
+      const zeroCount=m.videos.filter(v=>aqResolveQuestionsForVideo(v).combined.length===0).length;
+      return `<button type="button" data-aq-open-mod="${fcEsc(m.name)}" class="panel p-4 text-left hover:border-purple-400 transition">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="pill">ÁREA / PASTA</span>
+          ${zeroCount>0?`<span class="badge" style="color:#fcd34d">${zeroCount} sem questão</span>`:'<span class="badge" style="color:#86efac">OK</span>'}
+        </div>
+        <div class="text-base font-black text-white">${fcEsc(m.name)}</div>
+        <div class="tiny muted mt-1">${m.videos.length} aula(s)</div>
+      </button>`;
+    }).join('')}</div>`;
+    return;
+  }
+  root.innerHTML=`<div class="space-y-2">${curMod.videos.map(v=>aqRenderVideoRow(v)).join('')}</div>`;
+}
+function aqRenderVideoRow(v){
+  const res=aqResolveQuestionsForVideo(v);
+  const cnt=res.combined.length;
+  const exCnt=res.exclusiveEntries.length;
+  const badgeColor=cnt===0?'#fca5a5':'#86efac';
+  return `<div class="rounded-xl p-3.5 border border-white/10 bg-white/5 flex flex-wrap items-center justify-between gap-3">
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-1.5 mb-1">
+        <span class="badge">${fcEsc(v.specialtyName)} · ${fcEsc(v.moduleName)}</span>
+        ${exCnt>0?`<span class="badge" style="color:#c4b5fd">${exCnt} exclusiva(s)</span>`:''}
+      </div>
+      <div class="text-sm font-bold text-white">${fcEsc(v.title)}</div>
+      ${v.theme&&v.theme!==v.moduleName?`<div class="tiny muted mt-0.5">Tema: ${fcEsc(v.theme)}</div>`:''}
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <span class="badge font-black" style="color:${badgeColor}">${cnt} questão(ões)</span>
+      <button type="button" class="btn secondary !py-1.5 !px-3 text-xs" data-aq-manage-video="${fcEsc(v.id)}">✎ Gerenciar questões</button>
+    </div>
+  </div>`;
+}
+function aqRenderModalQuestions(){
+  const v=state.aulasModalVideo;if(!v)return;
+  const res=aqResolveQuestionsForVideo(v);
+  if($('aqModalCountBadge'))$('aqModalCountBadge').textContent=`${res.combined.length} QUESTÕES (${res.exclusiveEntries.length} EXCLUSIVAS)`;
+  if($('aqModalPath'))$('aqModalPath').textContent=`${v.courseName} › ${v.specialtyName} › ${v.moduleName} › ${v.theme}`;
+  if($('aqModalTitle'))$('aqModalTitle').textContent=v.title;
+  const listEl=$('aqModalQuestionsList');
+  if(!listEl)return;
+  if(!res.combined.length){
+    listEl.innerHTML='<div class="panel p-4 text-center muted text-xs">Esta aula ainda não possui questões vinculadas (0 questões). Adicione questões exclusivas ou vincule do banco abaixo!</div>';
+    return;
+  }
+  listEl.innerHTML=res.combined.map((e,idx)=>{
+    const isExcl=e.scope==='aulas';
+    const isInc=res.includedEntries.some(x=>x.id===e.id);
+    const stemPrev=cleanTextFromHtml(e.q.stem||e.q.enunciado||'').slice(0,180);
+    return `<div class="rounded-xl p-3 border ${isExcl?'border-purple-400/40 bg-purple-500/10':'border-white/10 bg-black/25'} flex flex-wrap items-start justify-between gap-2">
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+          <span class="badge font-black">#${idx+1}</span>
+          <span class="badge" style="color:${isExcl?'#d8b4fe':isInc?'#7dd3fc':'#9ca3af'}">${isExcl?'EXCLUSIVA DA AULA':isInc?'VINCULADA DO BANCO':'SUGESTÃO AUTOMÁTICA DO BANCO'}</span>
+          <span class="tiny muted">${fcEsc(e.q.institution||e.exam.institution||'')} ${e.q.year||e.exam.year||''} · Gab: ${fcEsc(e.q.answerKey||e.q.gabarito||'—')}</span>
+        </div>
+        <div class="text-xs font-semibold text-white leading-snug">${fcEsc(stemPrev)}${stemPrev.length>=180?'…':''}</div>
+      </div>
+      <div class="flex flex-wrap gap-1.5 shrink-0">
+        <button type="button" class="btn secondary !py-1 !px-2 text-xs" data-aq-edit-q="${fcEsc(e.exam.id)}|${fcEsc(e.id)}">✎ Editar</button>
+        <button type="button" class="btn secondary !py-1 !px-2 text-xs" data-aq-unlink-q="${fcEsc(e.id)}">✕ Retirar da aula</button>
+        ${isExcl?`<button type="button" class="btn danger !py-1 !px-2 text-xs" data-aq-delete-excl="${fcEsc(e.exam.id)}|${fcEsc(e.id)}">🗑 Apagar</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function openAulaQuestionsModal(videoId){
+  const v=state.aulasVideos.find(x=>String(x.id)===String(videoId));
+  if(!v)return;
+  state.aulasModalVideo=v;
+  if($('aqBankSearchInput'))$('aqBankSearchInput').value='';
+  if($('aqBankSearchResults'))$('aqBankSearchResults').innerHTML='';
+  if($('aqTxtArea'))$('aqTxtArea').value='';
+  if($('aqTxtParsedCount'))$('aqTxtParsedCount').textContent='0 questão(ões) reconhecida(s)';
+  aqRenderModalQuestions();
+  aqModalStatus('Pronto.');
+  $('aulaQuestionsModal')?.classList.remove('hidden');
+}
+async function aqSaveOverride(videoId,{includeId='',excludeId=''}){
+  const vid=String(videoId||'').trim();
+  if(!vid)return;
+  const cur=state.aulasOverrides[vid]||{includeIds:[],excludeIds:[]};
+  const inc=new Set((cur.includeIds||[]).map(String));
+  const exc=new Set((cur.excludeIds||[]).map(String));
+  if(includeId){inc.add(String(includeId));exc.delete(String(includeId));}
+  if(excludeId){inc.delete(String(excludeId));exc.add(String(excludeId));}
+  const nextEntry={includeIds:Array.from(inc),excludeIds:Array.from(exc)};
+  state.aulasOverrides[vid]=nextEntry;
+  try{
+    await apiCall('saveAulasQuestionOverride',{videoId:vid,includeIds:nextEntry.includeIds,excludeIds:nextEntry.excludeIds},45000);
+  }catch(e){
+    aqModalStatus('Alterado localmente; publique o Code.gs atualizado se o servidor ainda não possuir saveAulasQuestionOverride ('+(e?.message||'')+').','warn');
+  }
+  aqRenderModalQuestions();
+  renderAulasManagerBrowser();
+}
+async function aqSaveExclusiveQuestionsToVideo(video,rawDrafts){
+  if(!video||!rawDrafts.length)return;
+  const examId=`hzmed_aulas_${slug(video.specialtyName||'geral')}`;
+  let exam=state.exams.find(x=>String(x.id)===examId);
+  if(!exam){
+    exam={
+      id:examId,
+      title:`Questões Exclusivas · ${video.specialtyName}`,
+      specialty:video.specialtyName,
+      year:'',
+      institution:'Aula HZ MED',
+      theme:`${video.specialtyName} | ${video.moduleName}`,
+      moduleScope:'aulas',
+      questions:[]
+    };
+  }
+  exam=JSON.parse(JSON.stringify(exam));
+  exam.moduleScope='aulas';
+  exam.updatedAt=new Date().toISOString();
+  exam.questions=Array.isArray(exam.questions)?exam.questions:[];
+  let nextNum=exam.questions.reduce((m,q)=>Math.max(m,Number(q.number)||0),0)+1;
+  const newIds=[];
+  rawDrafts.forEach(d=>{
+    const prepared=normalizeQuestionForBackend({
+      ...d,
+      theme:d.theme||`${video.specialtyName} | ${video.moduleName} | ${video.theme}`,
+      specialty:video.specialtyName,
+      targetVideoId:video.id,
+      moduleScope:'aulas'
+    },exam,nextNum++);
+    exam.questions.push(prepared);
+    newIds.push(String(prepared.id));
+  });
+  aqModalStatus(`Salvando ${newIds.length} questão(ões) exclusiva(s) nesta aula…`);
+  const res=await apiCall('editorSaveExam',{exam},120000);
+  if(!res?.ok)throw new Error(res?.error||'Erro ao salvar questões da aula.');
+  const idx=state.exams.findIndex(x=>String(x.id)===exam.id);
+  if(idx>=0)state.exams[idx]=exam;else state.exams.push(exam);
+  _aqBankEntriesCache.examsRef=null;
+  for(const nid of newIds){await aqSaveOverride(video.id,{includeId:nid});}
+  aqRenderModalQuestions();
+  renderAulasManagerBrowser();
+  aqModalStatus(`${newIds.length} questão(ões) exclusiva(s) salva(s) nesta aula com isolamento total ✓`,'ok');
+}
+function aqParseBulkText(raw){
+  const txt=String(raw||'').trim();
+  if(!txt)return[];
+  const capRes=typeof parseCapturadorPlainText==='function'?parseCapturadorPlainText(txt):{questions:[]};
+  if(capRes?.questions?.length)return capRes.questions.filter(q=>q&&hasRichContent(q.stem));
+  const blocks=typeof splitQuestionBlocks==='function'?splitQuestionBlocks(txt):[];
+  return blocks.map((b,i)=>parseQuestionBlock(b,i+1)).filter(q=>q&&hasRichContent(q.stem));
+}
+$('aqReloadBtn')?.addEventListener('click',()=>loadAulasManagerTab({syncDrive:false}));
+$('aqSyncDriveBtn')?.addEventListener('click',()=>loadAulasManagerTab({syncDrive:true}));
+$('aqSearchInput')?.addEventListener('input',renderAulasManagerBrowser);
+$('aqZeroFilter')?.addEventListener('change',renderAulasManagerBrowser);
+$('aqBrowserRoot')?.addEventListener('click',e=>{
+  const cBtn=e.target.closest('[data-aq-open-course]');
+  if(cBtn){state.aulasNavCourseId=cBtn.dataset.aqOpenCourse;state.aulasNavSpecName='';state.aulasNavModuleName='';renderAulasManagerBrowser();return;}
+  const sBtn=e.target.closest('[data-aq-open-spec]');
+  if(sBtn){state.aulasNavSpecName=sBtn.dataset.aqOpenSpec;state.aulasNavModuleName='';renderAulasManagerBrowser();return;}
+  const mBtn=e.target.closest('[data-aq-open-mod]');
+  if(mBtn){state.aulasNavModuleName=mBtn.dataset.aqOpenMod;renderAulasManagerBrowser();return;}
+  const vBtn=e.target.closest('[data-aq-manage-video]');
+  if(vBtn){openAulaQuestionsModal(vBtn.dataset.aqManageVideo);}
+});
+$('aqBreadcrumbs')?.addEventListener('click',e=>{
+  const cr=e.target.closest('[data-aq-crumb]');if(!cr)return;
+  const k=cr.dataset.aqCrumb;
+  if(k==='root'){state.aulasNavCourseId='';state.aulasNavSpecName='';state.aulasNavModuleName='';}
+  else if(k==='course'){state.aulasNavSpecName='';state.aulasNavModuleName='';}
+  else if(k==='spec'){state.aulasNavModuleName='';}
+  renderAulasManagerBrowser();
+});
+$('aqModalCloseBtn')?.addEventListener('click',()=>$('aulaQuestionsModal')?.classList.add('hidden'));
+$('aulaQuestionsModal')?.addEventListener('click',e=>{if(e.target===$('aulaQuestionsModal'))$('aulaQuestionsModal')?.classList.add('hidden');});
+$('aqModeFormBtn')?.addEventListener('click',()=>{$('aqFormPane')?.classList.remove('hidden');$('aqTxtPane')?.classList.add('hidden');$('aqModeFormBtn')?.classList.add('active');$('aqModeTxtBtn')?.classList.remove('active');});
+$('aqModeTxtBtn')?.addEventListener('click',()=>{$('aqFormPane')?.classList.add('hidden');$('aqTxtPane')?.classList.remove('hidden');$('aqModeTxtBtn')?.classList.add('active');$('aqModeFormBtn')?.classList.remove('active');});
+$('aqModalQuestionsList')?.addEventListener('click',async e=>{
+  const vid=state.aulasModalVideo?.id;
+  const unl=e.target.closest('[data-aq-unlink-q]');
+  if(unl&&vid){await aqSaveOverride(vid,{excludeId:unl.dataset.aqUnlinkQ});return;}
+  const ed=e.target.closest('[data-aq-edit-q]');
+  if(ed){
+    const [exId,qId]=ed.dataset.aqEditQ.split('|');
+    $('aulaQuestionsModal')?.classList.add('hidden');
+    loadQuestionForEdit(exId,qId);
+    return;
+  }
+  const del=e.target.closest('[data-aq-delete-excl]');
+  if(del){
+    const [exId,qId]=del.dataset.aqDeleteExcl.split('|');
+    if(!confirm('Apagar definitivamente esta questão exclusiva?'))return;
+    try{
+      await apiCall('deleteQuestion',{examId:exId,questionId:qId},60000);
+      const ex=state.exams.find(x=>String(x.id)===exId);
+      if(ex)ex.questions=ex.questions.filter(q=>String(q.id)!==String(qId));
+      _aqBankEntriesCache.examsRef=null;
+      aqRenderModalQuestions();renderAulasManagerBrowser();
+      aqModalStatus('Questão exclusiva removida ✓','ok');
+    }catch(err){aqModalStatus(err?.message||'Erro ao apagar questão.','err');}
+  }
+});
+$('aqBankSearchInput')?.addEventListener('input',()=>{
+  const q=aqNormStr($('aqBankSearchInput')?.value||'');
+  const box=$('aqBankSearchResults');if(!box)return;
+  if(q.length<3){box.innerHTML='';return;}
+  const vid=state.aulasModalVideo?.id;
+  const attached=new Set(aqResolveQuestionsForVideo(state.aulasModalVideo).combined.map(x=>x.id));
+  const matches=aqGetAllQuestions().filter(e=>!attached.has(e.id)&&aqNormStr(`${e.q.plainText||e.q.stem} ${e.q.theme} ${e.q.institution}`).includes(q)).slice(0,20);
+  if(!matches.length){box.innerHTML='<div class="muted p-2">Nenhuma questão encontrada.</div>';return;}
+  box.innerHTML=matches.map(m=>`<div class="p-2 rounded-lg border border-white/10 bg-black/25 flex items-center justify-between gap-2">
+    <div class="min-w-0 flex-1 truncate"><b>${fcEsc(m.q.institution||m.exam.title||'')}</b> · ${fcEsc(cleanTextFromHtml(m.q.stem||m.q.enunciado||'').slice(0,110))}</div>
+    <button type="button" class="btn secondary !py-1 !px-2 text-[11px] shrink-0" data-aq-link-q="${fcEsc(m.id)}">+ Vincular</button>
+  </div>`).join('');
+});
+$('aqBankSearchResults')?.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-aq-link-q]');
+  if(btn&&state.aulasModalVideo?.id){aqSaveOverride(state.aulasModalVideo.id,{includeId:btn.dataset.aqLinkQ});btn.closest('div')?.remove();}
+});
+$('aqQSaveSingleBtn')?.addEventListener('click',async()=>{
+  const v=state.aulasModalVideo;if(!v)return;
+  const stem=String($('aqQStem')?.value||'').trim();
+  const ans=String($('aqQAnswer')?.value||'A').toUpperCase();
+  const alts=['A','B','C','D','E'].map(l=>({id:l,texto:String($(`aqQOpt${l}`)?.value||'').trim()})).filter(a=>a.texto);
+  if(!stem||alts.length<2){aqModalStatus('Preencha o enunciado e pelo menos 2 alternativas.','err');return;}
+  try{
+    await aqSaveExclusiveQuestionsToVideo(v,[{
+      stem:`<p>${fcEsc(stem).replace(/\n/g,'<br>')}</p>`,
+      alternatives:alts.map(a=>({...a,texto:`<p>${fcEsc(a.texto)}</p>`,correta:a.id===ans})),
+      answerKey:ans,
+      commentary:$('aqQComment')?.value?.trim()?`<p>${fcEsc($('aqQComment').value.trim()).replace(/\n/g,'<br>')}</p>`:'',
+      institution:$('aqQInst')?.value?.trim()||'Aula HZ MED',
+      year:$('aqQYear')?.value?.trim()||''
+    }]);
+    ['aqQStem','aqQOptA','aqQOptB','aqQOptC','aqQOptD','aqQOptE','aqQComment'].forEach(id=>{if($(id))$(id).value='';});
+  }catch(e){aqModalStatus(e?.message||'Erro ao salvar questão.','err');}
+});
+$('aqPickTxtBtn')?.addEventListener('click',()=>$('aqTxtFileInput')?.click());
+$('aqTxtFileInput')?.addEventListener('change',async e=>{
+  const files=e.target.files?Array.from(e.target.files):[];
+  e.target.value='';
+  if(!files.length)return;
+  const parts=await Promise.all(files.map(f=>f.text()));
+  const ta=$('aqTxtArea');if(ta){ta.value=(ta.value?ta.value+'\n\n':'')+parts.join('\n\n');ta.dispatchEvent(new Event('input'));}
+});
+$('aqTxtArea')?.addEventListener('input',()=>{
+  const parsed=aqParseBulkText($('aqTxtArea')?.value||'');
+  if($('aqTxtParsedCount'))$('aqTxtParsedCount').textContent=`${parsed.length} questão(ões) reconhecida(s)`;
+});
+$('aqTxtImportBtn')?.addEventListener('click',async()=>{
+  const v=state.aulasModalVideo;if(!v)return;
+  const parsed=aqParseBulkText($('aqTxtArea')?.value||'');
+  if(!parsed.length){aqModalStatus('Nenhuma questão reconhecida no texto/.txt.','err');return;}
+  try{
+    await aqSaveExclusiveQuestionsToVideo(v,parsed);
+    if($('aqTxtArea'))$('aqTxtArea').value='';
+    if($('aqTxtParsedCount'))$('aqTxtParsedCount').textContent='0 questão(ões) reconhecida(s)';
+  }catch(e){aqModalStatus(e?.message||'Erro ao importar questões .txt.','err');}
+});
 
 fcRefreshSpecialtySelects();
 verifyEditorAuth();
