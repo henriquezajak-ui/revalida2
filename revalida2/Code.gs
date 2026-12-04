@@ -4502,7 +4502,8 @@ function resetProgressStore_(payload) {
       hfoqo_limbo: '[]',
       hfoqo_limbo_selections: '{}',
       hfoqo_active_round_v1: 'null',
-      hfoqo_round_results_v2: '{}'
+      hfoqo_round_results_v2: '{}',
+      hfoqo_modo_hard_v1: JSON.stringify({ freeRecallHistory: [], spacedSchedule: {}, thematicSessions: [] })
     };
     Object.keys(emptyStorage).forEach(function(key) { storage[key] = emptyStorage[key]; });
     snapshot.resetAt = new Date().toISOString();
@@ -4545,6 +4546,7 @@ function resetProgressStore_(payload) {
     state.limboSelections = {};
     state.activeRound = null;
     state.dailyPlan = { date: dateKey, themes: {}, updatedAt: snapshot.resetAt };
+    state.modoHardState = { freeRecallHistory: [], spacedSchedule: {}, thematicSessions: [] };
     state.resetAt = snapshot.resetAt;
   } else if (scope === 'metrics') {
     clearHistory();
@@ -4670,6 +4672,10 @@ function resetProgressStore_(payload) {
       videos: {},
       pdfs: (existingAulas.pdfs && typeof existingAulas.pdfs === 'object' && !Array.isArray(existingAulas.pdfs)) ? existingAulas.pdfs : {},
       quizzes: (existingAulas.quizzes && typeof existingAulas.quizzes === 'object' && !Array.isArray(existingAulas.quizzes)) ? existingAulas.quizzes : {},
+      lessonFlashcards: (existingAulas.lessonFlashcards && typeof existingAulas.lessonFlashcards === 'object' && !Array.isArray(existingAulas.lessonFlashcards)) ? existingAulas.lessonFlashcards : {},
+      videoResets: (existingAulas.videoResets && typeof existingAulas.videoResets === 'object' && !Array.isArray(existingAulas.videoResets)) ? existingAulas.videoResets : {},
+      quizResets: (existingAulas.quizResets && typeof existingAulas.quizResets === 'object' && !Array.isArray(existingAulas.quizResets)) ? existingAulas.quizResets : {},
+      fcResets: (existingAulas.fcResets && typeof existingAulas.fcResets === 'object' && !Array.isArray(existingAulas.fcResets)) ? existingAulas.fcResets : {},
       lastOpened: null
     };
     storage.hfoqo_aulas_progress_v1 = JSON.stringify(clearedAulas);
