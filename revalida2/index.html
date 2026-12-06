@@ -24,7 +24,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
-    <link rel="stylesheet" href="./styles.bundle.css?v=20261206-r2-sanar5">
+    <link rel="stylesheet" href="./styles.bundle.css?v=20261206-r2-sanar6">
     
     <!-- React & ReactDOM -->
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
@@ -110,92 +110,53 @@
             content-visibility: auto;
             contain-intrinsic-size: auto 84px;
         }
-        /* Palco responsivo dedicado ao player de vídeo (celular, iPad e PC) */
-        .hz-native-video-stage {
-            position: relative;
-            width: 100%;
-            height: auto;
-            aspect-ratio: 16 / 9;
-            min-height: 196px;
-            max-height: 48vh;
-            max-height: 48dvh;
-            background: #000;
-            isolation: isolate;
-        }
-        .hz-native-video-stage.hz-native-video-stage--tall {
-            aspect-ratio: auto;
-            height: clamp(300px, 58vh, 480px);
-            height: clamp(300px, 58dvh, 480px);
-            max-height: 68vh;
-            max-height: 68dvh;
-        }
-        .hz-native-hud {
-            transition: opacity 0.22s ease;
-        }
-        .hz-native-hud--hidden {
-            opacity: 0;
-            pointer-events: none;
-        }
+        /* Palco responsivo dedicado ao iframe do Google Drive (celular, iPad e PC) */
         .hz-drive-video-stage {
             position: relative;
             width: 100%;
-            height: clamp(252px, 62vw, 310px);
-            max-height: 48vh;
-            max-height: 48dvh;
+            height: clamp(295px, 70vw, 350px);
+            max-height: 50vh;
+            max-height: 50dvh;
             background: #000;
             isolation: isolate;
             -webkit-transform: translateZ(0);
             transform: translateZ(0);
         }
         .hz-drive-video-stage.hz-drive-video-stage--tall {
-            height: clamp(360px, 64vh, 520px);
-            height: clamp(360px, 64dvh, 520px);
+            height: clamp(390px, 66vh, 520px);
+            height: clamp(390px, 66dvh, 520px);
             max-height: 70vh;
             max-height: 70dvh;
         }
         @media (orientation: landscape) and (max-height: 540px) {
             .hz-drive-video-stage,
-            .hz-drive-video-stage.hz-drive-video-stage--tall,
-            .hz-native-video-stage,
-            .hz-native-video-stage.hz-native-video-stage--tall {
+            .hz-drive-video-stage.hz-drive-video-stage--tall {
                 height: 70vh;
                 height: 70dvh;
                 min-height: 220px;
                 max-height: 82vh;
                 max-height: 82dvh;
-                aspect-ratio: auto;
             }
         }
         @media (min-width: 640px) and (max-width: 1023px) {
-            .hz-native-video-stage {
-                height: auto;
-                aspect-ratio: 16 / 9;
-                min-height: 320px;
-                max-height: 58vh;
-                max-height: 58dvh;
-            }
             .hz-drive-video-stage {
-                height: clamp(340px, 52vw, 56vh);
+                height: clamp(350px, 54vw, 56vh);
                 max-height: 60vh;
                 max-height: 60dvh;
             }
-            .hz-drive-video-stage.hz-drive-video-stage--tall,
-            .hz-native-video-stage.hz-native-video-stage--tall {
+            .hz-drive-video-stage.hz-drive-video-stage--tall {
                 height: clamp(420px, 64vw, 68vh);
                 max-height: 70vh;
                 max-height: 70dvh;
             }
         }
         @media (min-width: 1024px) {
-            .hz-drive-video-stage,
-            .hz-native-video-stage {
-                aspect-ratio: auto;
+            .hz-drive-video-stage {
                 height: clamp(380px, 44vw, 64vh);
                 max-height: 66vh;
                 max-height: 66dvh;
             }
-            .hz-drive-video-stage.hz-drive-video-stage--cinema,
-            .hz-native-video-stage.hz-native-video-stage--cinema {
+            .hz-drive-video-stage.hz-drive-video-stage--cinema {
                 height: clamp(420px, 52vw, 72vh);
                 max-height: 74vh;
                 max-height: 74dvh;
@@ -623,6 +584,6 @@
 <body class="bg-[#121212] m-0 p-0 overflow-hidden">
     <div id="root"></div>
 
-    <script src="./app.bundle.js?v=20261206-r2-sanar5"></script>
+    <script src="./app.bundle.js?v=20261206-r2-sanar6"></script>
 </body>
 </html>
