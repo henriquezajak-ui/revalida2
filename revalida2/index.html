@@ -24,7 +24,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
-    <link rel="stylesheet" href="./styles.bundle.css?v=20261206-r2-sanar2">
+    <link rel="stylesheet" href="./styles.bundle.css?v=20261206-r2-sanar3">
     
     <!-- React & ReactDOM -->
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
@@ -273,11 +273,318 @@
             margin: 10px 0;
             color: #1f2937;
         }
+        /* ===== Modern Study Studio Video Player (.hz-vp-*) ===== */
+        .hz-vp-backdrop {
+            background: radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.14), rgba(5, 7, 15, 0.94) 55%), rgba(5, 7, 15, 0.94);
+        }
+        .hz-vp-shell {
+            width: 100%;
+            max-width: 1460px;
+            background: linear-gradient(180deg, #0d101c 0%, #0b0e18 100%);
+            border-color: rgba(255, 255, 255, 0.09);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(139, 92, 246, 0.12);
+        }
+        .hz-vp-topbar {
+            position: relative;
+            background: linear-gradient(180deg, #14182a 0%, #101322 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .hz-vp-progress-track {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2.5px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+        .hz-vp-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 55%, #c084fc 100%);
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.6);
+            transition: width 0.35s ease;
+        }
+        .hz-vp-brand-pill {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(59, 130, 246, 0.18));
+            border: 1px solid rgba(167, 139, 250, 0.32);
+        }
+        .hz-vp-stage-wrap {
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            box-shadow: 0 16px 44px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.03);
+            overflow: hidden;
+            background: #000;
+        }
+        .hz-vp-status-watching {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(99, 102, 241, 0.28));
+            border: 1px solid rgba(96, 165, 250, 0.55);
+            color: #dbeafe;
+            box-shadow: 0 0 16px rgba(59, 130, 246, 0.25);
+        }
+        .hz-vp-status-done {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(5, 150, 105, 0.28));
+            border: 1px solid rgba(52, 211, 153, 0.55);
+            color: #d1fae5;
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.28);
+        }
+        .hz-vp-action-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        @media (min-width: 640px) {
+            .hz-vp-action-row {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 8px;
+            }
+        }
+        .hz-vp-btn-concluir {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.26));
+            border: 1px solid rgba(52, 211, 153, 0.52);
+            color: #a7f3d0;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.16);
+        }
+        .hz-vp-btn-concluir:hover,
+        .hz-vp-btn-concluir--done {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-color: rgba(110, 231, 183, 0.75);
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.36);
+        }
+        .hz-vp-btn-quiz {
+            background: linear-gradient(135deg, #2b3556 0%, #232b47 100%);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            color: #f8fafc;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.35);
+        }
+        .hz-vp-btn-quiz:hover {
+            background: linear-gradient(135deg, #37446e 0%, #2b3556 100%);
+            border-color: rgba(165, 180, 252, 0.55);
+        }
+        .hz-vp-btn-quiz--progress {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.22));
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            color: #fde68a;
+        }
+        .hz-vp-btn-quiz--done {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.24));
+            border: 1px solid rgba(52, 211, 153, 0.55);
+            color: #a7f3d0;
+        }
+        .hz-vp-btn-fc {
+            background: linear-gradient(135deg, #ff704d 0%, #e1492d 100%);
+            border: 1px solid rgba(254, 178, 156, 0.45);
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(255, 112, 77, 0.32);
+        }
+        .hz-vp-btn-fc:hover {
+            filter: brightness(1.06);
+        }
+        .hz-vp-btn-fc--done {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.24));
+            border: 1px solid rgba(52, 211, 153, 0.55);
+            color: #a7f3d0;
+            box-shadow: none;
+        }
+        .hz-vp-btn-fc--empty {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+        }
+        .hz-vp-btn-notes {
+            background: linear-gradient(135deg, rgba(88, 28, 135, 0.34), rgba(59, 7, 100, 0.34));
+            border: 1px solid rgba(168, 85, 247, 0.42);
+            color: #e9d5ff;
+        }
+        .hz-vp-btn-notes:hover,
+        .hz-vp-btn-notes--active {
+            background: linear-gradient(135deg, rgba(126, 34, 206, 0.52), rgba(88, 28, 135, 0.55));
+            border-color: rgba(192, 132, 252, 0.72);
+            color: #ffffff;
+        }
+        .hz-vp-btn-advance {
+            background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%);
+            border: 1px solid rgba(192, 132, 252, 0.48);
+            color: #ffffff;
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+        }
+        .hz-vp-btn-advance:hover {
+            filter: brightness(1.08);
+        }
+        .hz-vp-pdf-section {
+            background: linear-gradient(180deg, rgba(20, 23, 38, 0.92) 0%, rgba(15, 18, 30, 0.96) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+        }
+        .hz-vp-pdf-grid {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 10px;
+        }
+        @media (min-width: 640px) {
+            .hz-vp-pdf-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (min-width: 1120px) {
+            .hz-vp-pdf-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+        .hz-vp-pdf-card {
+            background: linear-gradient(180deg, #171a2b 0%, #121523 100%);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 14px;
+            padding: 11px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease;
+        }
+        .hz-vp-pdf-card:hover {
+            border-color: rgba(168, 85, 247, 0.52);
+            background: linear-gradient(180deg, #1c2035 0%, #15192b 100%);
+            transform: translateY(-1px);
+        }
+        .hz-vp-pdf-icon {
+            width: 38px;
+            height: 44px;
+            border-radius: 9px;
+            background: linear-gradient(160deg, #f43f5e 0%, #dc2626 100%);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
+        }
+        .hz-vp-sidebar {
+            background: #0e111d;
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+        @media (min-width: 1024px) {
+            .hz-vp-sidebar {
+                width: 340px;
+            }
+        }
+        @media (min-width: 1280px) {
+            .hz-vp-sidebar {
+                width: 380px;
+            }
+        }
+        .hz-vp-pl-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 12px;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .hz-vp-pl-card:hover {
+            background: rgba(255, 255, 255, 0.065);
+            border-color: rgba(255, 255, 255, 0.16);
+        }
+        .hz-vp-pl-card--active {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.24) 0%, rgba(91, 33, 182, 0.16) 100%);
+            border: 1px solid rgba(168, 85, 247, 0.65);
+            box-shadow: 0 6px 20px rgba(88, 28, 135, 0.28);
+        }
+        .hz-vp-notes-dock {
+            background: linear-gradient(180deg, #111423 0%, #0d101c 100%);
+            border-top: 1px solid rgba(255, 255, 255, 0.09);
+        }
+        .hz-vp-notes-dock--half {
+            max-height: 45%;
+        }
+        .hz-vp-note-box {
+            background: #16192a;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+        }
+        .hz-vp-note-box:focus-within {
+            border-color: rgba(168, 85, 247, 0.65);
+        }
+        .hz-vp-note-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+        .hz-vp-note-item:hover {
+            background: rgba(255, 255, 255, 0.07);
+        }
+        .hz-vp-tab {
+            border-bottom: 2px solid transparent;
+            color: #9ca3af;
+        }
+        .hz-vp-tab:hover {
+            color: #e5e7eb;
+        }
+        .hz-vp-tab--active {
+            border-bottom: 2px solid #a855f7;
+            color: #ffffff;
+        }
+        .hz-vp-pl-mini-track {
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(59, 7, 100, 0.65);
+            overflow: hidden;
+        }
+        .hz-vp-pl-mini-fill {
+            height: 100%;
+            width: 72%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #a855f7, #e879f9);
+        }
+        .hz-vp-close-btn {
+            min-width: 40px;
+            min-height: 40px;
+        }
+        @media (min-width: 1280px) {
+            .hz-vp-close-btn {
+                min-width: 36px;
+                min-height: 36px;
+                width: 36px;
+                height: 36px;
+            }
+        }
+        .hz-vp-icon-view:hover {
+            background: rgba(147, 51, 234, 0.38);
+            color: #ffffff;
+        }
+        .hz-vp-icon-del:hover {
+            background: rgba(244, 63, 94, 0.28);
+            color: #fecdd3;
+        }
+        @media (min-width: 640px) {
+            .hz-vp-btn-advance {
+                margin-left: auto;
+            }
+        }
+        @media (min-width: 1024px) {
+            .hz-vp-main-pad {
+                padding: 16px;
+            }
+        }
+        .hz-vp-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .hz-vp-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .hz-vp-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+        }
+        .hz-vp-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(168, 85, 247, 0.45);
+        }
     </style>
 </head>
 <body class="bg-[#121212] m-0 p-0 overflow-hidden">
     <div id="root"></div>
 
-    <script src="./app.bundle.js?v=20261206-r2-sanar2"></script>
+    <script src="./app.bundle.js?v=20261206-r2-sanar3"></script>
 </body>
 </html>
