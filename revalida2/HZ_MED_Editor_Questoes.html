@@ -5271,16 +5271,33 @@ function aqResolveQuestionsForVideo(video){
   const seen=new Set([...exclusiveEntries.map(e=>e.id),...incList]);
   const includedEntries=incList.filter(id=>!exclusiveEntries.some(e=>e.id===id)).map(id=>byId.get(id)).filter(Boolean);
 
-  const vTokens=Array.from(new Set(aqNormStr(`${video.theme||''} ${video.title||''}`).split(' ').filter(t=>t.length>=4&&!new Set(['introducao','clinica','tratamento','diagnostico','abordagem','principais','sintomas','cirurgia','medica','pediatria']).has(t))));
+  const skipAspects=new Set(['introducao','aspectos','gerais','clinica','tratamento','diagnostico','abordagem','principais','sintomas','cirurgia','medica','pediatria','obstetricia','ginecologia','preventiva','quadro','exames','manejo','conduta']);
+  const themePhrase=aqNormStr(video.theme||'');
+  const titleParts=String(video.title||'').split(/[:\-–—·]/).map(s=>aqNormStr(s)).filter(Boolean);
+  const leafPhrase=titleParts.find(p=>p.split(' ').some(t=>t.length>=4&&!skipAspects.has(t)))||themePhrase;
+  const targetTokens=Array.from(new Set(aqNormStr(leafPhrase||themePhrase).split(' ').filter(t=>t.length>=4&&!skipAspects.has(t))));
+  const vSpecNorm=aqNormStr(video.specialtyName||'');
+  const isPedV=/pediatri|neonat|infanc|infantil/.test(`${vSpecNorm} ${themePhrase}`);
+  const isObsV=/obstetric|gestac|gestante|puerper|parto/.test(`${vSpecNorm} ${themePhrase}`);
   const bankScored=[];
-  if(vTokens.length>0){
+  if(targetTokens.length>0){
     allEntries.forEach(e=>{
       if(e.scope==='aulas'||e.scope==='database'||seen.has(e.id)||excSet.has(e.id))return;
-      let score=0;
-      vTokens.forEach(tok=>{if(e.tokens.has(tok))score+=25;});
-      const modTokens=aqNormStr(video.moduleName||'').split(' ').filter(t=>t.length>=4);
-      modTokens.forEach(tok=>{if(e.tokens.has(tok))score+=10;});
-      if(score>=35)bankScored.push({entry:e,score});
+      const eSpecNorm=aqNormStr(e.q?.specialty||'');
+      const eIsPed=/pediatri|neonat|infanc|infantil/.test(`${eSpecNorm} ${e.tagStr}`);
+      const eIsObs=/obstetric|gestac|puerper|parto/.test(e.tagStr);
+      if(!isPedV&&eIsPed)return;
+      if(!isObsV&&eIsObs)return;
+      const eThemeStr=aqNormStr(e.q?.theme||e.q?.tema||'');
+      const eDist=(eThemeStr||aqNormStr(e.q?.subtema||'')).split(' ').filter(t=>t.length>=4&&!skipAspects.has(t));
+      const hitCount=targetTokens.filter(tok=>e.tokens.has(tok)).length;
+      if(hitCount<targetTokens.length)return;
+      const denom=Math.max(1,eDist.length||hitCount);
+      if(hitCount/denom<0.65&&!(themePhrase&&targetTokens.length>=2&&eThemeStr.includes(themePhrase)))return;
+      let score=Math.round(60+(hitCount/denom)*40);
+      if(themePhrase&&e.tagStr.includes(themePhrase))score+=30;
+      if(vSpecNorm&&eSpecNorm&&(eSpecNorm.includes(vSpecNorm)||vSpecNorm.includes(eSpecNorm)))score+=15;
+      bankScored.push({entry:e,score});
     });
     bankScored.sort((a,b)=>b.score-a.score);
   }
