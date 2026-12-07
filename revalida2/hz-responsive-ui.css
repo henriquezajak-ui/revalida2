@@ -224,8 +224,8 @@
   }
   .hz-drive-video-stage {
     width: 100% !important;
-    aspect-ratio: 16 / 9;
-    min-height: 232px;
+    height: 320px;
+    min-height: 236px;
   }
   .hz-vp-mob-mx {
     margin-left: 12px;
