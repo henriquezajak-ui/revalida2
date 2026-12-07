@@ -60,25 +60,25 @@
         }
         .hz-modal-h {
             height: 100%;
-            min-height: 100%;
+            min-height: 0;
             max-height: 100%;
         }
-        @media (min-width: 640px) {
+        @media (min-width: 640px) and (min-height: 541px) {
             .hz-modal-h {
-                height: 92vh;
-                height: 92dvh;
+                height: min(92vh, 100%);
+                height: min(92dvh, 100%);
                 min-height: 0;
             }
         }
         .hz-modal-h-pdf {
             height: 100%;
-            min-height: 100%;
+            min-height: 0;
             max-height: 100%;
         }
-        @media (min-width: 640px) {
+        @media (min-width: 640px) and (min-height: 541px) {
             .hz-modal-h-pdf {
-                height: 94vh;
-                height: 94dvh;
+                height: min(94vh, 100%);
+                height: min(94dvh, 100%);
                 min-height: 0;
             }
         }
@@ -110,35 +110,35 @@
             content-visibility: auto;
             contain-intrinsic-size: auto 84px;
         }
-        /* Palco responsivo dedicado ao iframe do Google Drive (celular, iPad e PC) */
+        /* Palco responsivo dedicado ao player de vídeo (iPhone 11, iPhone 17 Pro Max, iPad e PC) */
         .hz-drive-video-stage {
             position: relative;
             width: 100%;
-            height: clamp(295px, 70vw, 350px);
-            max-height: 50vh;
-            max-height: 50dvh;
+            height: clamp(248px, 39dvh, 390px);
+            max-height: 48vh;
+            max-height: 48dvh;
+            min-height: 0;
             background: #000;
             isolation: isolate;
             -webkit-transform: translateZ(0);
             transform: translateZ(0);
         }
         .hz-drive-video-stage.hz-drive-video-stage--tall {
-            height: clamp(390px, 66vh, 520px);
-            height: clamp(390px, 66dvh, 520px);
-            max-height: 70vh;
-            max-height: 70dvh;
+            height: clamp(330px, 54dvh, 520px);
+            max-height: 64vh;
+            max-height: 64dvh;
         }
         @media (orientation: landscape) and (max-height: 540px) {
             .hz-drive-video-stage,
             .hz-drive-video-stage.hz-drive-video-stage--tall {
-                height: 70vh;
-                height: 70dvh;
-                min-height: 220px;
-                max-height: 82vh;
-                max-height: 82dvh;
+                height: clamp(200px, 66vh, 330px);
+                height: clamp(200px, 66dvh, 330px);
+                min-height: 190px;
+                max-height: 76vh;
+                max-height: 76dvh;
             }
         }
-        @media (min-width: 640px) and (max-width: 1023px) {
+        @media (min-width: 640px) and (max-width: 1023px) and (min-height: 541px) {
             .hz-drive-video-stage {
                 height: clamp(350px, 54vw, 56vh);
                 max-height: 60vh;
@@ -150,7 +150,7 @@
                 max-height: 70dvh;
             }
         }
-        @media (min-width: 1024px) {
+        @media (min-width: 1024px) and (min-height: 541px) {
             .hz-drive-video-stage {
                 height: clamp(380px, 44vw, 64vh);
                 max-height: 66vh;
@@ -630,11 +630,11 @@
             box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.32), inset 0 0 24px rgba(168, 85, 247, 0.08);
         }
     </style>
-    <link rel="stylesheet" href="./hz-responsive-ui.css?v=20261206-r2-sanar16">
+    <link rel="stylesheet" href="./hz-responsive-ui.css?v=20261207-r2-sanar17">
 </head>
 <body class="bg-[#121212] m-0 p-0 overflow-hidden">
     <div id="root"></div>
 
-    <script src="./app.bundle.js?v=20261206-r2-sanar16"></script>
+    <script src="./app.bundle.js?v=20261207-r2-sanar17"></script>
 </body>
 </html>

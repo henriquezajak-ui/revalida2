@@ -155,12 +155,24 @@
   padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
 }
 
-[data-hz-portal-modal],
-.hz-vp-backdrop {
+[data-hz-portal-modal] {
   padding-top: max(6px, env(safe-area-inset-top, 0px));
   padding-bottom: max(6px, env(safe-area-inset-bottom, 0px));
   padding-left: max(6px, env(safe-area-inset-left, 0px));
   padding-right: max(6px, env(safe-area-inset-right, 0px));
+}
+
+/* Video Player Backdrop owns centered padding ONLY on tablet/desktop; on phones (portrait & landscape) shell is full-bleed 100dvh */
+.hz-vp-backdrop {
+  padding: 0;
+}
+@media (min-width: 640px) and (min-height: 541px) {
+  .hz-vp-backdrop {
+    padding-top: max(12px, env(safe-area-inset-top, 0px));
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+  }
 }
 
 .hz-reprog-shell {
@@ -171,6 +183,59 @@
 [data-reprog-panel="outside"] {
   min-width: 0;
   max-width: 100%;
+}
+
+/* Fullscreen Phone & Landscape Player Shell (no double safe-area subtraction) */
+@media (max-width: 639px), (orientation: landscape) and (max-height: 540px) {
+  .hz-vp-shell {
+    width: 100%;
+    max-width: 100vw;
+    height: var(--hz-vp-h, 100dvh);
+    height: 100vh;
+    height: -webkit-fill-available;
+    height: var(--hz-vp-h, 100dvh);
+    min-height: 0;
+    max-height: var(--hz-vp-h, 100dvh);
+    border-radius: 0 !important;
+    border-width: 0 !important;
+  }
+  .hz-vp-topbar {
+    padding-top: max(10px, env(safe-area-inset-top, 0px), var(--hfoqo-safe-top, 0px));
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+  }
+  .hz-vp-scroll,
+  [data-hz-vp-controls-scroll] {
+    padding-bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .hz-vp-topbar {
+    padding-top: max(6px, env(safe-area-inset-top, 0px));
+    padding-bottom: 6px;
+  }
+  .hz-vp-topbar-meta {
+    display: none;
+  }
+}
+
+.hz-vp-vol-range {
+  width: 52px;
+  height: 6px;
+  accent-color: #a855f7;
+  cursor: pointer;
+}
+.hz-vp-vol-range--collapsed {
+  display: none;
+}
+@media (min-width: 640px) {
+  .hz-vp-vol-range--collapsed {
+    display: inline-block;
+    width: 64px;
+  }
 }
 
 /* Phone optimization (iPhone SE, iPhone 11 414px, iPhone 17 Pro Max 440px) */
@@ -190,13 +255,10 @@
   .hz-reprog-weeks-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .hz-vp-shell {
-    max-height: calc(100dvh - 4px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-  }
 }
 
 /* iPad 9 Portrait & Mid-size Tablets (640px .. 1023px, including 810x1080) */
-@media (min-width: 640px) and (max-width: 1023px) {
+@media (min-width: 640px) and (max-width: 1023px) and (min-height: 541px) {
   .hz-reprog-weeks-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -204,7 +266,24 @@
     grid-template-columns: repeat(7, minmax(168px, 1fr));
   }
   .hz-vp-shell {
-    max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    height: min(92dvh, 100%);
+    max-height: 100%;
+    min-height: 0;
+  }
+  .hz-vp-topbar {
+    padding-top: 12px;
+  }
+}
+
+/* Desktop & iPad 9 Landscape (1080x810) */
+@media (min-width: 1024px) and (min-height: 541px) {
+  .hz-vp-shell {
+    height: min(92dvh, 100%);
+    max-height: 100%;
+    min-height: 0;
+  }
+  .hz-vp-topbar {
+    padding-top: 12px;
   }
 }
 
