@@ -969,3 +969,15 @@ svg [role="button"],
 .hz-vp-nav-pill--primary:hover:not(:disabled) {
   background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%);
 }
+
+/* Lightweight GPU shadows on phones (keeps identical colors & borders while saving WebKit VRAM on iPhone 11) */
+@media (max-width: 639px) {
+  .hz-met-kpi-card,
+  .hz-met-panel,
+  .hz-im-course-card {
+    box-shadow: none !important;
+  }
+  .hz-met-day-card--today {
+    box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.7) !important;
+  }
+}
