@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#080817">
     <meta name="application-name" content="HZ MED">
     <meta name="hz-med-api-contract" content="integrated-codegs-v1">
@@ -683,6 +683,10 @@
         .dark ::-webkit-scrollbar-thumb { background: #333; }
         .inset-0 { top: 0px; right: 0px; bottom: 0px; left: 0px; }
         .h-\[100dvh\] { height: 100%; height: 100vh; height: -webkit-fill-available; height: 100dvh; }
+        /* Impede zoom automático do iOS Safari ao tocar em textarea/select/input (< 16px) */
+        @media (max-width: 768px), (pointer: coarse) {
+          input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea { font-size: 16px !important; }
+        }
     </style>
 </head>
 <body class="bg-[#121212] m-0 p-0 overflow-hidden">
@@ -751,7 +755,7 @@
         }
 
         function loadApp() {
-          loadScript('./app.bundle.js?v=20261207-r8-ios-mem', function () {
+          loadScript('./app.bundle.js?v=20261207-r9-ios-hard', function () {
             setTimeout(function () {
               var root = document.getElementById('root');
               if (root && root.children.length > 0) {
