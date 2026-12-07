@@ -256,6 +256,7 @@
   max-height: 100% !important;
   border-radius: 14px !important;
 }
+.hz-vp-stage-wrap--fullscreen,
 .hz-vp-shell.hz-vp-shell--fullscreen .hz-vp-stage-wrap {
   width: 100% !important;
   max-width: none !important;
