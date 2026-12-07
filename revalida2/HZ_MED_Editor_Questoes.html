@@ -1768,7 +1768,7 @@ function recordRuntimeError(area,message){
 }
 function esc(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function keyText(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/[’'`´]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');}
-function safeUrl(value,image=false){const x=String(value||'').trim();if(!x)return false;if(/^(https?:|\/|\.\.?\/|#)/i.test(x))return true;if(image&&/^data:image\/(png|jpe?g|gif|webp);base64,/i.test(x))return true;if(!image&&/^(mailto:|tel:)/i.test(x))return true;return false;}
+function safeUrl(value,image=false){const raw=String(value||'').trim();const x=raw.replace(/[\u0000-\u0020\u007f-\u009f\u00a0\u1680\u180e\u2000-\u200f\u2028-\u202f\u205f\u2060\u3000\ufeff]+/g,'');if(!x)return false;const slashNorm=x.replace(/\\/g,'/');if(slashNorm.startsWith('//'))return false;let decoded=slashNorm;try{decoded=decodeURIComponent(slashNorm).replace(/[\u0000-\u0020\u007f-\u009f\ufeff]+/g,'');}catch{}const dm=decoded.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);const xm=x.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);if(dm&&(!xm||dm[1].toLowerCase()!==xm[1].toLowerCase())&&['javascript','vbscript','data','file','blob'].includes(dm[1].toLowerCase()))return false;if(/^(https?:|\/(?!\/)|\.\.?\/|#)/i.test(slashNorm))return true;if(image&&/^data:image\/(png|jpe?g|gif|webp);base64,/i.test(raw))return true;if(!image&&/^(mailto:|tel:)/i.test(slashNorm))return true;return false;}
 function sanitizeForSite(input){
   let html=String(input??'').trim();
   if(!html)return '';
@@ -1836,13 +1836,13 @@ function stripOfficeWhiteBackgrounds(root){
   return root;
 }
 function stripOfficeWhiteBackgroundsHtml(value){
-  const holder=document.createElement('div');holder.innerHTML=String(value||'');
-  stripOfficeWhiteBackgrounds(holder);return holder.innerHTML;
+  const template=document.createElement('template');template.innerHTML=String(value||'');
+  stripOfficeWhiteBackgrounds(template.content);return template.innerHTML;
 }
 function normalizeQuestionRich(value){return sanitizeForSite(value);}
 function normalizeImportedQuestionRich(value){return stripOfficeWhiteBackgroundsHtml(sanitizeForSite(value));}
 function normalizeRich(value){return sanitizeForSite(value);}
-function cleanTextFromHtml(value){const el=document.createElement('div');el.innerHTML=String(value||'');return (el.textContent||'').replace(/\u00a0/g,' ').trim();}
+function cleanTextFromHtml(value){const template=document.createElement('template');template.innerHTML=String(value||'');return (template.content.textContent||'').replace(/\u00a0/g,' ').trim();}
 function parseVimeo(value){const raw=String(value||'').trim();if(!raw)return '';try{const u=new URL(/^https?:\/\//i.test(raw)?raw:'https://'+raw);if(!(u.hostname==='vimeo.com'||u.hostname.endsWith('.vimeo.com')))return '';const m=u.pathname.match(/\/(?:video\/)?(\d+)(?:\/|$)/);if(!m)return '';const h=u.searchParams.get('h')||u.searchParams.get('hash')||'';return `https://player.vimeo.com/video/${m[1]}${h?'?h='+encodeURIComponent(h):''}`;}catch{return '';}}
 function makeBlankQuestion(number=1){return {id:'',number,stem:'',alternatives:[{id:'A',texto:''},{id:'B',texto:''},{id:'C',texto:''},{id:'D',texto:''}],answerKey:'',commentary:'',videoUrl:'',institution:'Revalida - INEP',year:'',theme:'',specialty:''};}
 function getCurrent(){return state.drafts[state.index]||null;}
@@ -1894,7 +1894,8 @@ function parseQuestionBlock(block,defaultNumber){
   return { ...makeBlankQuestion(block.number||defaultNumber),number:block.number||defaultNumber,stem:normalizeImportedQuestionRich(stem),alternatives:alternatives.length?alternatives:[{id:'A',texto:''},{id:'B',texto:''},{id:'C',texto:''},{id:'D',texto:''}],answerKey,commentary:normalizeQuestionRich(commentLines.join('\n').trim()),videoUrl,institution:institution||'Revalida - INEP',year,theme,specialty:'' };
 }
 function richContentToLines(sourceHtml){
-  const source=document.createElement('div');source.innerHTML=String(sourceHtml||'');
+  const sourceTemplate=document.createElement('template');sourceTemplate.innerHTML=String(sourceHtml||'');
+  const source=sourceTemplate.content;
   const lines=[];let pending=[];
   const appendPending=(node,inlineWrappers)=>{let current=node;for(let i=inlineWrappers.length-1;i>=0;i--){const wrapper=inlineWrappers[i].cloneNode(false);wrapper.appendChild(current);current=wrapper;}pending.push(current);};
   const BLOCKS=new Set(['P','DIV','H1','H2','H3','H4','H5','H6','LI','BLOCKQUOTE','PRE']);
@@ -1949,14 +1950,15 @@ function richContentToLines(sourceHtml){
   return lines;
 }
 function stripLeadingMarkerFromHtml(html,regex){
-  const root=document.createElement('div');root.innerHTML=String(html||'');
+  const template=document.createElement('template');template.innerHTML=String(html||'');
+  const root=template.content;
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
   while((node=walker.nextNode())){
     const value=String(node.nodeValue||'');if(!value.trim())continue;
     const match=value.match(regex);if(match){node.nodeValue=value.slice(match[0].length);break;}
     break;
   }
-  return root.innerHTML;
+  return template.innerHTML;
 }
 function stripQuestionNumberFromLine(line){
   const match=String(line.text||'').match(/^\s*\d{1,4}\s*\)\s*/);
@@ -2076,7 +2078,8 @@ function attachRichPasteHandler(editor){
     try{
       let sourceHtml=html;
       if(sourceHtml){
-        const holder=document.createElement('div');holder.innerHTML=sourceHtml;
+        const template=document.createElement('template');template.innerHTML=sourceHtml;
+        const holder=template.content;
         const imgs=Array.from(holder.querySelectorAll('img'));
         for(let i=0;i<imgs.length;i++){
           const src=imgs[i].getAttribute('src')||'';
@@ -2084,7 +2087,7 @@ function attachRichPasteHandler(editor){
           if(!safeUrl(imgs[i].getAttribute('src')||'',true))imgs[i].replaceWith(document.createTextNode(imgs[i].getAttribute('alt')||'[Imagem não incorporada]'));
         }
         if(imageFiles.length&&!imgs.length){for(const file of imageFiles){const data=await compressImageBlob(file);const img=document.createElement('img');img.src=data;img.alt='Imagem copiada';img.style.cssText='max-width:100%;height:auto;display:block;margin:10px auto';holder.appendChild(img);}}
-        sourceHtml=holder.innerHTML;
+        sourceHtml=template.innerHTML;
       }else{
         const plain=clipboard.getData('text/plain');sourceHtml=plain?`<p>${esc(plain).replace(/\r?\n/g,'<br>')}</p>`:'';
         for(const file of imageFiles){const data=await compressImageBlob(file);sourceHtml+=`<p><img src="${data}" alt="Imagem copiada" style="max-width:100%;height:auto;display:block;margin:10px auto"></p>`;}
@@ -2171,7 +2174,7 @@ function formatCommentaryPreview(html){
 function renderPreview(){syncCurrentForm();const q=getCurrent();if(!q)return;$('previewMeta').textContent=`${$('groupTitle').value||'Prova'} · ${q.institution||'Origem não informada'}`;$('previewStem').innerHTML=sanitizeForSite(q.stem)||'<span class="muted">O enunciado aparecerá aqui.</span>';
   const root=$('previewOptions');root.innerHTML='';q.alternatives.forEach(opt=>{const item=document.createElement('div');const correct=state.previewAnswered&&q.answerKey===opt.id;const wrong=state.previewAnswered&&q.answerKey!==opt.id;item.className='preview-option'+(correct?' correct':wrong?'':'');item.innerHTML=`<b class="shrink-0">${esc(opt.id)}</b><div class="preview-content min-w-0 text-sm">${sanitizeForSite(opt.texto)||'<span class="muted">Alternativa vazia</span>'}</div>${correct?'<b class="text-green-300 text-xs shrink-0">CORRETA ✓</b>':''}`;root.appendChild(item);});
   $('previewAnswerLine').textContent=state.previewAnswered?`Gabarito: ${q.answerKey||'não definido'}`:'Gabarito oculto na tela do aluno até responder.';
-  $('previewCommentWrap').classList.toggle('hidden',!state.previewAnswered);if(state.previewAnswered){$('previewComment').innerHTML=formatCommentaryPreview(q.commentary);const embed=parseVimeo(q.videoUrl);$('previewVideo').classList.toggle('hidden',!embed);$('previewVideo').innerHTML=embed?`<div class="font-black mb-2">🎥 Vídeo da questão</div><div class="aspect-video bg-black rounded-xl overflow-hidden"><iframe class="w-full h-full" src="${esc(embed)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Vídeo Vimeo"></iframe></div><a class="text-xs text-purple-300 block mt-2" href="${esc(q.videoUrl)}" target="_blank" rel="noopener">Abrir no Vimeo ↗</a>`:'';}}
+  $('previewCommentWrap').classList.toggle('hidden',!state.previewAnswered);if(state.previewAnswered){$('previewComment').innerHTML=formatCommentaryPreview(q.commentary);const embed=parseVimeo(q.videoUrl);const safeVideoHref=safeUrl(q.videoUrl,false)?esc(q.videoUrl):'';$('previewVideo').classList.toggle('hidden',!embed);$('previewVideo').innerHTML=embed?`<div class="font-black mb-2">🎥 Vídeo da questão</div><div class="aspect-video bg-black rounded-xl overflow-hidden"><iframe class="w-full h-full" src="${esc(embed)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Vídeo Vimeo"></iframe></div>${safeVideoHref?`<a class="text-xs text-purple-300 block mt-2" href="${safeVideoHref}" target="_blank" rel="noopener noreferrer">Abrir no Vimeo ↗</a>`:''}`:'';}}
 function addTextToComment(html){const el=$('commentEditor');el.focus();const sel=window.getSelection();if(sel&&sel.rangeCount){const range=sel.getRangeAt(0);range.deleteContents();const temp=document.createElement('div');temp.innerHTML=html;const frag=document.createDocumentFragment();while(temp.firstChild)frag.appendChild(temp.firstChild);range.insertNode(frag);}else el.insertAdjacentHTML('beforeend',html);syncCurrentForm();renderPreview();}
 function makeToolbar(){document.querySelectorAll('[data-toolbar]').forEach(toolbar=>{
   const target=toolbar.dataset.toolbar;toolbar.innerHTML=`<button class="tool" type="button" data-cmd="bold" title="Negrito"><b>B</b></button><button class="tool" type="button" data-cmd="italic" title="Itálico"><i>I</i></button><button class="tool" type="button" data-cmd="underline" title="Sublinhado"><u>U</u></button><button class="tool" type="button" data-format="marker" title="Marca-texto">🖍</button><button class="tool" type="button" data-format="box" title="Caixa de destaque">▣</button><button class="tool" type="button" data-cmd="insertUnorderedList" title="Lista">• Lista</button><button class="tool" type="button" data-cmd="insertOrderedList" title="Lista numerada">1. Lista</button><button class="tool" type="button" data-cmd="justifyLeft" title="Alinhar à esquerda">⇤</button><button class="tool" type="button" data-cmd="justifyCenter" title="Centralizar">≡</button><button class="tool" type="button" data-cmd="justifyRight" title="Alinhar à direita">⇥</button><button class="tool" type="button" data-format="link" title="Inserir link">🔗</button><button class="tool" type="button" data-format="image" title="Inserir imagem">🖼</button><button class="tool" type="button" data-format="table" title="Inserir tabela">▦</button><button class="tool" type="button" data-format="quote" title="Citação">❝</button><button class="tool" type="button" data-format="heading2" title="Título de tópico H2">H2</button><button class="tool" type="button" data-format="heading3" title="Subtítulo H3">H3</button><button class="tool" type="button" data-format="paragraph" title="Parágrafo normal">P</button><button class="tool" type="button" data-format="topic-purple" title="Caixa de tópico roxa">▣ Roxa</button><button class="tool" type="button" data-format="topic-green" title="Caixa de tópico verde">▣ Verde</button><button class="tool" type="button" data-format="topic-blue" title="Caixa de tópico azul">▣ Azul</button><select class="tool-select" data-format="font"><option value="Arial">Arial</option><option value="Inter">Inter</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option></select><select class="tool-select" data-format="size"><option value="14px">14 px</option><option value="16px" selected>16 px</option><option value="18px">18 px</option><option value="20px">20 px</option><option value="24px">24 px</option><option value="28px">28 px</option></select><input type="color" class="tool" value="#f3e8ff" data-format="color" title="Cor do texto"><input type="color" class="tool" value="#fde047" data-format="bg" title="Cor de fundo / marcação"><button class="tool" type="button" data-format="imgleft" title="Imagem à esquerda">Imagem ←</button><button class="tool" type="button" data-format="imgcenter" title="Imagem centralizada">Imagem ↔</button><button class="tool" type="button" data-format="imgright" title="Imagem à direita">Imagem →</button>`;
@@ -3238,7 +3241,7 @@ function renderCapturadorFullQuestionMarkup(q){
     q.institution?`<span><b>Banca:</b> ${esc(q.institution)}</span>`:'',
     q.year?`<span><b>Ano:</b> ${esc(q.year)}</span>`:'',
     q.theme?`<span><b>Tema:</b> ${esc(q.theme)}</span>`:'',
-    q.videoUrl?`<a class="text-purple-300 underline" href="${esc(q.videoUrl)}" target="_blank" rel="noopener">🎥 Vídeo Vimeo ↗</a>`:''
+    safeUrl(q.videoUrl,false)?`<a class="text-purple-300 underline" href="${esc(q.videoUrl)}" target="_blank" rel="noopener noreferrer">🎥 Vídeo Vimeo ↗</a>`:''
   ].filter(Boolean).join(' · ');
   const altsMarkup=alts.map(opt=>{
     const isCorrect=q.answerKey===opt.id;
@@ -3444,8 +3447,8 @@ function importCapturadorRichHtml(html,sourceLabel='🖼️ Copiar p/ HZ MED (c/
     applyCapturadorBatch(parsed,{sourceLabel});
     return true;
   }
-  const holder=document.createElement('div');holder.innerHTML=String(html||'');
-  return importCapturadorPlainText(holder.innerText||holder.textContent||'',sourceLabel);
+  const template=document.createElement('template');template.innerHTML=String(html||'');
+  return importCapturadorPlainText(template.content.textContent||'',sourceLabel);
 }
 function importCapturadorPlainText(raw,sourceLabel='📋 Copiar Texto (HZ MED)',{isPdf=false,suggestedTitle='',extraWarning=''}={}){
   const {questions,inferredTitle}=parseCapturadorPlainText(raw,{isPdf});
