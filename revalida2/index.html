@@ -24,7 +24,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
-    <link rel="stylesheet" href="./styles.bundle.css?v=20261206-r2-sanar8">
+    <link rel="stylesheet" href="./styles.bundle.css?v=20261206-r2-sanar9">
     
     <!-- React & ReactDOM -->
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
@@ -579,11 +579,62 @@
         .hz-vp-scroll::-webkit-scrollbar-thumb:hover {
             background: rgba(168, 85, 247, 0.45);
         }
+        /* ===== Cronograma Reprogrammer Drag & Drop (.hz-reprog-*) ===== */
+        .hz-reprog-shell {
+            width: 100%;
+            max-width: 1460px;
+            max-height: 94dvh;
+            border-radius: 22px;
+        }
+        .hz-reprog-split {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        @media (min-width: 1024px) {
+            .hz-reprog-split {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 310px;
+                gap: 16px;
+                align-items: start;
+            }
+        }
+        .hz-reprog-days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(156px, 1fr));
+            gap: 10px;
+        }
+        .hz-reprog-month-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(120px, 1fr));
+            gap: 8px;
+        }
+        .hz-reprog-weeks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 12px;
+        }
+        .hz-reprog-card {
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+        }
+        .hz-reprog-card:active {
+            cursor: grabbing;
+        }
+        .hz-reprog-drop {
+            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .hz-reprog-drop--active {
+            border-color: rgba(168, 85, 247, 0.9) !important;
+            box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.32), inset 0 0 24px rgba(168, 85, 247, 0.08);
+        }
     </style>
+    <link rel="stylesheet" href="./hz-responsive-ui.css?v=20261206-r2-sanar14">
 </head>
 <body class="bg-[#121212] m-0 p-0 overflow-hidden">
     <div id="root"></div>
 
-    <script src="./app.bundle.js?v=20261206-r2-sanar8"></script>
+    <script src="./app.bundle.js?v=20261206-r2-sanar14"></script>
 </body>
 </html>
