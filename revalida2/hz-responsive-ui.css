@@ -802,3 +802,61 @@ svg [role="button"],
   transition: stroke-width 0.16s ease, opacity 0.16s ease;
   cursor: pointer;
 }
+
+/* === 5. Modern Cronograma Generator & Reprogrammer Polish (.hz-crono-*) === */
+.hz-crono-wd-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.hz-crono-wd-btn {
+  padding: 8px 4px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  cursor: pointer;
+  text-align: center;
+}
+.hz-crono-wd-btn:hover {
+  background: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+}
+.hz-crono-wd-btn--rest {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.35) 0%, rgba(79, 70, 229, 0.45) 100%);
+  border-color: rgba(129, 140, 248, 0.85);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+.hz-crono-wd-btn--sim {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.32) 0%, rgba(5, 150, 105, 0.45) 100%);
+  border-color: rgba(52, 211, 153, 0.85);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+.hz-met-light .hz-crono-wd-btn {
+  background: #ffffff;
+  border-color: #dcd6ca;
+  color: #475569;
+}
+.hz-met-light .hz-crono-wd-btn:hover {
+  background: #f5f0ff;
+  border-color: #c084fc;
+  color: #581c87;
+}
+.hz-met-light .hz-crono-wd-btn--rest {
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  border-color: #4f46e5;
+  color: #ffffff;
+}
+.hz-met-light .hz-crono-wd-btn--sim {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  border-color: #059669;
+  color: #ffffff;
+}
+.hz-reprog-shell {
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(168, 85, 247, 0.14);
+}
