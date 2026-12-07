@@ -16,20 +16,18 @@
     <link rel="icon" type="image/png" sizes="64x64" href="/hz-med-icon-64.png?v=20261126-logo">
     <link rel="icon" type="image/png" sizes="192x192" href="/hz-med-icon-192.png?v=20261126-logo">
     <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v=20261126-logo">
+    <link rel="apple-touch-icon" href="/hz-med-icon-180.png?v=20261126-logo">
     <link rel="apple-touch-icon" sizes="180x180" href="/hz-med-icon-180.png?v=20261126-logo">
     <link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152x152.png?v=20261126-logo">
     <link rel="apple-touch-icon" sizes="167x167" href="/apple-touch-icon-167x167.png?v=20261126-logo">
-    <link rel="manifest" href="/manifest.webmanifest?v=20261126-logo">
+    <link rel="manifest" href="/manifest.webmanifest?v=20261207-ios-mem">
     <title>HZ MED — Banco de Questões</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
-    <script defer src="./sanar_aulas_flashcards_counts.js?v=20261207-r8-pwa-safe"></script>
     <link rel="stylesheet" href="./styles.bundle.css?v=20261206-r2-sanar9">
     
-    <!-- React & ReactDOM -->
-    <script defer crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script defer crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- React & ReactDOM carregados com fallback resiliente no final do body -->
 
     <!-- PDF.js carregado sob demanda por ensurePdfJsLoaded() ao abrir um PDF -->
     <style>
@@ -683,11 +681,107 @@
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #555; border-radius: 10px; }
         .dark ::-webkit-scrollbar-thumb { background: #333; }
+        .inset-0 { top: 0px; right: 0px; bottom: 0px; left: 0px; }
+        .h-\[100dvh\] { height: 100%; height: 100vh; height: -webkit-fill-available; height: 100dvh; }
     </style>
 </head>
 <body class="bg-[#121212] m-0 p-0 overflow-hidden">
     <div id="root"></div>
 
-    <script defer src="./app.bundle.js?v=20261207-r8-pwa-safe"></script>
+    <script>
+      (function () {
+        if (!Object.hasOwn) {
+          Object.hasOwn = function (obj, prop) {
+            return Object.prototype.hasOwnProperty.call(obj, prop);
+          };
+        }
+        if (!String.prototype.replaceAll) {
+          String.prototype.replaceAll = function (search, replacement) {
+            return this.split(search).join(replacement);
+          };
+        }
+        if (!Array.prototype.at) {
+          Array.prototype.at = function (n) {
+            n = Math.trunc(n) || 0;
+            if (n < 0) n += this.length;
+            if (n < 0 || n >= this.length) return undefined;
+            return this[n];
+          };
+        }
+
+        var bootDone = false;
+        function showBootError(title, detail) {
+          if (bootDone) return;
+          var root = document.getElementById('root');
+          if (!root || root.children.length > 0) return;
+          var isStandalone = (window.navigator.standalone === true) ||
+            (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+          root.innerHTML =
+            '<div style="padding:24px;padding-top:max(24px,env(safe-area-inset-top,0px));color:#fff;font-family:-apple-system,sans-serif;background:#121212;min-height:100vh;box-sizing:border-box;overflow:auto">' +
+            '<h2 style="margin:0 0 8px;font-size:18px;color:#fca5a5">' + title + '</h2>' +
+            '<p style="margin:0 0 12px;font-size:14px;color:#e5e7eb;line-height:1.5">' + detail + '</p>' +
+            '<pre style="font-size:11px;color:#fde68a;background:#1f1f2b;padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-word">Standalone: ' +
+            isStandalone + '\nURL: ' + location.href + '\nUA: ' + navigator.userAgent + '</pre>' +
+            '<button onclick="location.reload()" style="margin-top:14px;padding:12px 18px;border:0;border-radius:10px;background:#9333ea;color:#fff;font-weight:700;font-size:15px">Recarregar App</button>' +
+            '</div>';
+        }
+
+        window.addEventListener('error', function (e) {
+          var root = document.getElementById('root');
+          if (root && root.children.length === 0) {
+            showBootError('Erro ao iniciar o HZ MED', (e && e.message) ? e.message : 'Falha ao carregar script.');
+          }
+        });
+
+        window.addEventListener('unhandledrejection', function (e) {
+          var root = document.getElementById('root');
+          if (root && root.children.length === 0) {
+            var msg = (e && e.reason && (e.reason.message || String(e.reason))) || 'Erro assíncrono no carregamento.';
+            showBootError('Falha ao inicializar dados', msg);
+          }
+        });
+
+        function loadScript(src, onOk, onErr) {
+          var s = document.createElement('script');
+          s.src = src;
+          s.async = false;
+          s.onload = onOk;
+          s.onerror = onErr;
+          document.head.appendChild(s);
+        }
+
+        function loadApp() {
+          loadScript('./app.bundle.js?v=20261207-r8-ios-mem', function () {
+            setTimeout(function () {
+              var root = document.getElementById('root');
+              if (root && root.children.length > 0) {
+                bootDone = true;
+              } else {
+                showBootError(
+                  'Tela não montou no modo App Web',
+                  'O app.bundle.js baixou, mas não concluiu a inicialização. Tire print desta tela.'
+                );
+              }
+            }, 6000);
+          }, function () {
+            showBootError('Erro ao baixar app.bundle.js', 'Verifique se o arquivo app.bundle.js está publicado na mesma pasta do index.html.');
+          });
+        }
+
+        function loadReactDom() {
+          loadScript('https://unpkg.com/react-dom@18/umd/react-dom.production.min.js', loadApp, function () {
+            loadScript('https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js', loadApp, function () {
+              showBootError('Falha ao carregar ReactDOM', 'Não foi possível baixar o ReactDOM dos servidores externos.');
+            });
+          });
+        }
+
+        loadScript('https://unpkg.com/react@18/umd/react.production.min.js', loadReactDom, function () {
+          loadScript('https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js', loadReactDom, function () {
+            showBootError('Falha ao carregar React', 'Não foi possível baixar o React dos servidores externos.');
+          });
+        });
+      })();
+    </script>
 </body>
 </html>
