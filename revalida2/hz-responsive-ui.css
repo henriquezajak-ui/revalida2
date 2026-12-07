@@ -632,3 +632,173 @@ svg [role="button"],
 .hz-met-cta-amber:hover {
   filter: brightness(1.06);
 }
+
+/* === 4. Modern Interactive Diagnóstico Dashboard (.hz-diag-*) === */
+.hz-diag-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 768px) {
+  .hz-diag-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+.hz-met-kpi-card--amber {
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.22) 0%, rgba(18, 20, 34, 0.94) 68%);
+  border-color: rgba(251, 191, 36, 0.48);
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.13), inset 0 1px 0 rgba(251, 191, 36, 0.26);
+}
+.hz-met-light .hz-met-kpi-card--amber {
+  background: linear-gradient(145deg, #fffbeb 0%, #ffffff 72%);
+  border-color: #fcd34d;
+  box-shadow: 0 6px 18px rgba(217, 119, 6, 0.08);
+}
+.hz-diag-filter-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  -webkit-overflow-scrolling: touch;
+}
+.hz-diag-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.14s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.hz-diag-pill:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(168, 85, 247, 0.45);
+  color: #ffffff;
+}
+.hz-diag-pill--active {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.35) 0%, rgba(59, 130, 246, 0.28) 100%);
+  border-color: rgba(167, 139, 250, 0.78);
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.28);
+}
+.hz-met-light .hz-diag-pill {
+  background: #ffffff;
+  border-color: #e2ddd3;
+  color: #475569;
+}
+.hz-met-light .hz-diag-pill:hover {
+  background: #f5f0ff;
+  border-color: #c084fc;
+  color: #581c87;
+}
+.hz-met-light .hz-diag-pill--active {
+  background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
+  border-color: #7c3aed;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.24);
+}
+.hz-diag-spec-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  .hz-diag-spec-body {
+    grid-template-columns: 210px minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+.hz-diag-theme-row {
+  width: 100%;
+  text-align: left;
+  border-radius: 16px;
+  padding: 11px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.025);
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.14s ease;
+}
+.hz-diag-theme-row:hover,
+.hz-diag-theme-row--active {
+  border-color: rgba(168, 85, 247, 0.48);
+  background: rgba(139, 92, 246, 0.09);
+  transform: translateY(-1px);
+}
+.hz-met-light .hz-diag-theme-row {
+  background: #f8f6f0;
+  border-color: #e8e3d9;
+}
+.hz-met-light .hz-diag-theme-row:hover,
+.hz-met-light .hz-diag-theme-row--active {
+  background: #f5f0ff;
+  border-color: #c084fc;
+}
+.hz-diag-action-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+@media (min-width: 1024px) {
+  .hz-diag-action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+}
+.hz-diag-att-item {
+  width: 100%;
+  text-align: left;
+  border-radius: 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(248, 113, 113, 0.32);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.14) 0%, rgba(28, 16, 20, 0.85) 100%);
+  transition: border-color 0.15s ease, transform 0.14s ease, background-color 0.15s ease;
+  cursor: pointer;
+}
+.hz-diag-att-item:hover {
+  border-color: rgba(251, 113, 133, 0.65);
+  transform: translateY(-1px);
+}
+.hz-met-light .hz-diag-att-item {
+  background: linear-gradient(135deg, #fef2f2 0%, #fff7f7 100%);
+  border-color: #fca5a5;
+}
+.hz-met-light .hz-diag-att-item:hover {
+  border-color: #f87171;
+}
+.hz-diag-wrong-item {
+  width: 100%;
+  text-align: left;
+  border-radius: 15px;
+  padding: 11px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.14s ease;
+  cursor: pointer;
+}
+.hz-diag-wrong-item:hover {
+  border-color: rgba(248, 113, 113, 0.5);
+  background: rgba(239, 68, 68, 0.10);
+  transform: translateY(-1px);
+}
+.hz-met-light .hz-diag-wrong-item {
+  background: #f9f7f2;
+  border-color: #e6e1d6;
+}
+.hz-met-light .hz-diag-wrong-item:hover {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+.hz-diag-donut-slice {
+  transition: stroke-width 0.16s ease, opacity 0.16s ease;
+  cursor: pointer;
+}
