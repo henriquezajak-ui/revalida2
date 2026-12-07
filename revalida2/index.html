@@ -115,7 +115,7 @@
             content-visibility: auto;
             contain-intrinsic-size: auto 84px;
         }
-        /* Palco responsivo dedicado ao iframe oficial do Google Drive (proporção 16:9 exata, sem cortes nem barras excessivas) */
+        /* Palco responsivo dedicado ao iframe oficial do Google Drive (altura levemente ampliada sem barras excessivas) */
         .hz-vp-stage-wrap {
             width: 100%;
             margin-left: auto;
@@ -124,7 +124,7 @@
         .hz-drive-video-stage {
             position: relative;
             width: 100%;
-            aspect-ratio: 16 / 9;
+            aspect-ratio: 3 / 2;
             height: auto;
             min-height: 0;
             background: #000;
@@ -133,21 +133,30 @@
             transform: translateZ(0);
         }
         @media (orientation: landscape) and (max-height: 540px) {
+            .hz-drive-video-stage {
+                aspect-ratio: 16 / 10;
+            }
             .hz-vp-stage-wrap {
-                max-width: min(100%, calc(48dvh * 16 / 9));
+                max-width: min(100%, calc(53dvh * 16 / 10));
             }
         }
         @media (min-width: 640px) and (max-width: 1023px) and (min-height: 541px) {
+            .hz-drive-video-stage {
+                aspect-ratio: 16 / 9.6;
+            }
             .hz-vp-stage-wrap {
-                max-width: min(100%, calc(56dvh * 16 / 9));
+                max-width: min(100%, calc(58dvh * 16 / 9.6));
             }
         }
         @media (min-width: 1024px) and (min-height: 541px) {
+            .hz-drive-video-stage {
+                aspect-ratio: 16 / 9.6;
+            }
             .hz-vp-stage-wrap {
-                max-width: min(100%, calc(64dvh * 16 / 9));
+                max-width: min(100%, calc(66dvh * 16 / 9.6));
             }
             .hz-vp-stage-wrap.hz-vp-stage-wrap--cinema {
-                max-width: min(100%, calc(72dvh * 16 / 9));
+                max-width: min(100%, calc(74dvh * 16 / 9.6));
             }
         }
         .hz-drive-video-iframe {
@@ -619,11 +628,11 @@
             box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.32), inset 0 0 24px rgba(168, 85, 247, 0.08);
         }
     </style>
-    <link rel="stylesheet" href="./hz-responsive-ui.css?v=20261207-r3-sanar19">
+    <link rel="stylesheet" href="./hz-responsive-ui.css?v=20261207-r3-sanar20">
 </head>
 <body class="bg-[#121212] m-0 p-0 overflow-hidden">
     <div id="root"></div>
 
-    <script src="./app.bundle.js?v=20261207-r3-sanar19"></script>
+    <script src="./app.bundle.js?v=20261207-r3-sanar20"></script>
 </body>
 </html>
