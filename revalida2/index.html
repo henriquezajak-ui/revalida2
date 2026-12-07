@@ -59,14 +59,19 @@
             min-height: 100%;
         }
         .hz-modal-h {
-            height: 100%;
+            width: min(92vw, 100%);
+            height: auto;
             min-height: 0;
-            max-height: 100%;
+            max-height: 85vh;
+            max-height: 85dvh;
+            max-height: min(85dvh, var(--hz-vp-max-h, 85vh));
         }
         @media (min-width: 640px) and (min-height: 541px) {
             .hz-modal-h {
+                width: 100%;
                 height: min(92vh, 100%);
                 height: min(92dvh, 100%);
+                max-height: 92dvh;
                 min-height: 0;
             }
         }
@@ -110,56 +115,39 @@
             content-visibility: auto;
             contain-intrinsic-size: auto 84px;
         }
-        /* Palco responsivo dedicado ao player de vídeo (iPhone 11, iPhone 17 Pro Max, iPad e PC) */
+        /* Palco responsivo dedicado ao iframe oficial do Google Drive (proporção 16:9 exata, sem cortes nem barras excessivas) */
+        .hz-vp-stage-wrap {
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
         .hz-drive-video-stage {
             position: relative;
             width: 100%;
-            height: clamp(248px, 39dvh, 390px);
-            max-height: 48vh;
-            max-height: 48dvh;
+            aspect-ratio: 16 / 9;
+            height: auto;
             min-height: 0;
             background: #000;
             isolation: isolate;
             -webkit-transform: translateZ(0);
             transform: translateZ(0);
         }
-        .hz-drive-video-stage.hz-drive-video-stage--tall {
-            height: clamp(330px, 54dvh, 520px);
-            max-height: 64vh;
-            max-height: 64dvh;
-        }
         @media (orientation: landscape) and (max-height: 540px) {
-            .hz-drive-video-stage,
-            .hz-drive-video-stage.hz-drive-video-stage--tall {
-                height: clamp(200px, 66vh, 330px);
-                height: clamp(200px, 66dvh, 330px);
-                min-height: 190px;
-                max-height: 76vh;
-                max-height: 76dvh;
+            .hz-vp-stage-wrap {
+                max-width: min(100%, calc(48dvh * 16 / 9));
             }
         }
         @media (min-width: 640px) and (max-width: 1023px) and (min-height: 541px) {
-            .hz-drive-video-stage {
-                height: clamp(350px, 54vw, 56vh);
-                max-height: 60vh;
-                max-height: 60dvh;
-            }
-            .hz-drive-video-stage.hz-drive-video-stage--tall {
-                height: clamp(420px, 64vw, 68vh);
-                max-height: 70vh;
-                max-height: 70dvh;
+            .hz-vp-stage-wrap {
+                max-width: min(100%, calc(56dvh * 16 / 9));
             }
         }
         @media (min-width: 1024px) and (min-height: 541px) {
-            .hz-drive-video-stage {
-                height: clamp(380px, 44vw, 64vh);
-                max-height: 66vh;
-                max-height: 66dvh;
+            .hz-vp-stage-wrap {
+                max-width: min(100%, calc(64dvh * 16 / 9));
             }
-            .hz-drive-video-stage.hz-drive-video-stage--cinema {
-                height: clamp(420px, 52vw, 72vh);
-                max-height: 74vh;
-                max-height: 74dvh;
+            .hz-vp-stage-wrap.hz-vp-stage-wrap--cinema {
+                max-width: min(100%, calc(72dvh * 16 / 9));
             }
         }
         .hz-drive-video-iframe {
@@ -468,6 +456,7 @@
         @media (min-width: 1024px) {
             .hz-vp-sidebar {
                 width: 340px;
+                flex-shrink: 0;
             }
         }
         @media (min-width: 1280px) {
@@ -630,11 +619,11 @@
             box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.32), inset 0 0 24px rgba(168, 85, 247, 0.08);
         }
     </style>
-    <link rel="stylesheet" href="./hz-responsive-ui.css?v=20261207-r2-sanar17">
+    <link rel="stylesheet" href="./hz-responsive-ui.css?v=20261207-r3-sanar19">
 </head>
 <body class="bg-[#121212] m-0 p-0 overflow-hidden">
     <div id="root"></div>
 
-    <script src="./app.bundle.js?v=20261207-r2-sanar18"></script>
+    <script src="./app.bundle.js?v=20261207-r3-sanar19"></script>
 </body>
 </html>
