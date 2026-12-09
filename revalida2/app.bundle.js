@@ -2248,6 +2248,11 @@ const HZStudyActiveEditorModal=({video,isDark,onClose,onSave})=>{
   const [saving,setSaving]=React.useState(false);
   const [saved,setSaved]=React.useState(false);
   const [error,setError]=React.useState('');
+  // A janela do Estudo Ativo é flutuante: sua posição fica no estado do componente
+  // e o arraste acontece exclusivamente pelo cabeçalho, sem bloquear o player.
+  const [windowPosition,setWindowPosition]=React.useState(null);
+  const [isDraggingWindow,setIsDraggingWindow]=React.useState(false);
+  const dragWindowRef=React.useRef(null);
   const editorRef=React.useRef(null);
   const selectionRef=React.useRef(null);
   const imageInputRef=React.useRef(null);
@@ -2349,6 +2354,49 @@ const HZStudyActiveEditorModal=({video,isDark,onClose,onSave})=>{
     if(!saved&&hasContent()&&!window.confirm('Fechar sem salvar este resumo? O conteúdo digitado será perdido.'))return;
     onClose?.();
   };
+  const startWindowDrag=e=>{
+    if(e.button!==undefined&&e.button!==0)return;
+    if(e.target?.closest?.('[data-hz-study-no-drag],button,input,select,textarea,a'))return;
+    const modal=e.currentTarget?.closest?.('.hz-study-modal');
+    if(!modal)return;
+    const rect=modal.getBoundingClientRect();
+    const visual=window.visualViewport;
+    const viewTop=Math.max(0,Number(visual?.offsetTop)||0);
+    const viewHeight=Math.max(1,Number(visual?.height)||window.innerHeight||1);
+    const minLeft=8;
+    const maxLeft=Math.max(minLeft,(window.innerWidth||document.documentElement.clientWidth)-rect.width-8);
+    const minTop=viewTop+8;
+    const maxTop=Math.max(minTop,viewTop+viewHeight-rect.height-8);
+    const left=Math.min(maxLeft,Math.max(minLeft,rect.left));
+    const top=Math.min(maxTop,Math.max(minTop,rect.top));
+    setWindowPosition({left,top});
+    dragWindowRef.current={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,left,top,width:rect.width,height:rect.height};
+    setIsDraggingWindow(true);
+    try{e.currentTarget.setPointerCapture(e.pointerId);}catch{}
+    e.preventDefault?.();
+  };
+  const moveWindowDrag=e=>{
+    const drag=dragWindowRef.current;
+    if(!drag||drag.pointerId!==e.pointerId)return;
+    const visual=window.visualViewport;
+    const viewTop=Math.max(0,Number(visual?.offsetTop)||0);
+    const viewHeight=Math.max(1,Number(visual?.height)||window.innerHeight||1);
+    const minLeft=8;
+    const maxLeft=Math.max(minLeft,(window.innerWidth||document.documentElement.clientWidth)-drag.width-8);
+    const minTop=viewTop+8;
+    const maxTop=Math.max(minTop,viewTop+viewHeight-drag.height-8);
+    const left=Math.min(maxLeft,Math.max(minLeft,drag.left+(e.clientX-drag.startX)));
+    const top=Math.min(maxTop,Math.max(minTop,drag.top+(e.clientY-drag.startY)));
+    setWindowPosition({left,top});
+    e.preventDefault?.();
+  };
+  const endWindowDrag=e=>{
+    const drag=dragWindowRef.current;
+    if(!drag||e.pointerId!==undefined&&drag.pointerId!==e.pointerId)return;
+    dragWindowRef.current=null;
+    setIsDraggingWindow(false);
+    try{if(e.currentTarget?.hasPointerCapture?.(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);}catch{}
+  };
   const save=async()=>{
     const cleanTitle=String(title||'').trim();
     if(!cleanTitle){setError('Digite um título para o resumo.');return;}
@@ -2371,10 +2419,14 @@ const HZStudyActiveEditorModal=({video,isDark,onClose,onSave})=>{
     return()=>{window.removeEventListener('keydown',onKey);window.clearTimeout(focusTimer);};
   },[saved]);
   const tool=(label,command,value=null,titleText='')=>React.createElement('button',{type:'button',title:titleText||label,'aria-label':titleText||label,onMouseDown:e=>e.preventDefault(),onClick:()=>runCommand(command,value),className:'hz-study-tool'},label);
-  return createPortal(React.createElement('div',{className:'hz-study-overlay',role:'dialog','aria-modal':'true','aria-label':'Editor de Estudo Ativo'},
+  return createPortal(React.createElement('div',{className:'hz-study-overlay',role:'dialog','aria-modal':'false','aria-label':'Editor flutuante de Estudo Ativo'},
     React.createElement('style',null,`
-      .hz-study-overlay{position:fixed;inset:0;z-index:310000;background:rgba(3,5,14,.82);display:flex;align-items:center;justify-content:center;padding:clamp(0px,2vw,22px);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-      .hz-study-modal{width:min(1040px,100%);height:min(94vh,960px);height:min(94dvh,960px);max-height:100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid ${dark?'rgba(255,255,255,.14)':'#d1d5db'};border-radius:20px;background:${dark?'#111522':'#f8fafc'};color:${dark?'#f9fafb':'#111827'};box-shadow:0 25px 90px rgba(0,0,0,.48)}
+      .hz-study-overlay{position:fixed;inset:0;z-index:310000;background:transparent;display:block;padding:0;pointer-events:none;overflow:hidden}
+      .hz-study-modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:auto;width:min(780px,calc(100vw - 28px));height:min(78dvh,780px);max-height:calc(100dvh - 16px);min-height:min(420px,calc(100dvh - 16px));display:flex;flex-direction:column;overflow:hidden;border:1px solid ${dark?'rgba(255,255,255,.18)':'#cbd5e1'};border-radius:18px;background:${dark?'#111522':'#f8fafc'};color:${dark?'#f9fafb':'#111827'};box-shadow:0 18px 70px rgba(0,0,0,.58),0 0 0 1px rgba(168,85,247,.12)}
+      .hz-study-dragbar{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex:0 0 auto}
+      .hz-study-dragbar:active{cursor:grabbing}
+      .hz-study-drag-hint{font-size:10px;font-weight:650;opacity:.58;white-space:nowrap}
+      .hz-study-modal.hz-study-dragging{transition:none!important;user-select:none;-webkit-user-select:none}
       .hz-study-toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:9px 12px;border-bottom:1px solid ${dark?'rgba(255,255,255,.10)':'#e5e7eb'};background:${dark?'#171c2b':'#fff'}}
       .hz-study-tool{min-width:34px;height:34px;padding:0 9px;border:1px solid ${dark?'rgba(255,255,255,.12)':'#d1d5db'};border-radius:8px;background:${dark?'rgba(255,255,255,.05)':'#fff'};color:${dark?'#e5e7eb':'#1f2937'};font-size:13px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer}
       .hz-study-tool:active{background:#6d28d9;color:#fff}.hz-study-sep{width:1px;height:25px;background:${dark?'rgba(255,255,255,.15)':'#d1d5db'};margin:0 3px}
@@ -2386,14 +2438,16 @@ const HZStudyActiveEditorModal=({video,isDark,onClose,onSave})=>{
       .hz-study-editor table{border-collapse:collapse;width:100%;margin:12px 0;table-layout:fixed}.hz-study-editor td,.hz-study-editor th{border:1px solid ${dark?'#596174':'#cbd5e1'};padding:8px;min-width:42px;vertical-align:top}.hz-study-editor th{font-weight:800;background:${dark?'#252d42':'#f1f5f9'}}
       .hz-study-editor img{max-width:100%;height:auto;display:block;margin:12px auto;border-radius:8px}.hz-study-editor blockquote{border-left:4px solid #8b5cf6;padding-left:14px;margin:12px 0;color:${dark?'#c4b5fd':'#6d28d9'}}
       .hz-study-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-top:1px solid ${dark?'rgba(255,255,255,.10)':'#e5e7eb'};background:${dark?'#171c2b':'#fff'}}
-      @media(max-width:640px){.hz-study-overlay{padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}.hz-study-modal{width:100%;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;border-radius:0;border-left:0;border-right:0}.hz-study-toolbar{gap:4px;padding:7px}.hz-study-tool{min-width:31px;height:32px;padding:0 7px;font-size:12px}.hz-study-editor{padding:18px 14px;font-size:16px}.hz-study-footer{padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}}
+      @media(max-width:640px){.hz-study-overlay{padding:0}.hz-study-modal{width:calc(100vw - 20px);height:min(76dvh,720px);min-height:min(390px,calc(100dvh - 16px));max-height:calc(100dvh - 16px);border-radius:16px}.hz-study-toolbar{gap:4px;padding:7px}.hz-study-tool{min-width:31px;height:32px;padding:0 7px;font-size:12px}.hz-study-editor{padding:18px 14px;font-size:16px}.hz-study-footer{padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}}
+      @media(max-width:380px){.hz-study-modal{width:calc(100vw - 12px);height:min(80dvh,700px)}.hz-study-drag-hint{display:none}}
     `),
-    React.createElement('div',{className:'hz-study-modal'},
-    React.createElement('div',{className:'flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b',style:{borderColor:dark?'rgba(255,255,255,.10)':'#e5e7eb',background:dark?'#171c2b':'#fff'}},
-      React.createElement('div',{className:'min-w-0'},
+    React.createElement('div',{className:`hz-study-modal${isDraggingWindow?' hz-study-dragging':''}`,style:windowPosition?{left:`${windowPosition.left}px`,top:`${windowPosition.top}px`,transform:'none'}:undefined},
+    React.createElement('div',{className:'hz-study-dragbar flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b',onPointerDown:startWindowDrag,onPointerMove:moveWindowDrag,onPointerUp:endWindowDrag,onPointerCancel:endWindowDrag,onLostPointerCapture:()=>{dragWindowRef.current=null;setIsDraggingWindow(false);},title:'Arraste este cabeçalho para mover a janela durante a aula.',style:{borderColor:dark?'rgba(255,255,255,.10)':'#e5e7eb',background:dark?'#171c2b':'#fff'}},
+      React.createElement('div',{className:'min-w-0 flex-1'},
         React.createElement('div',{className:'text-[11px] font-black uppercase tracking-wider',style:{color:'#a78bfa'}},'ESTUDO ATIVO · EDITOR DE RESUMO'),
-        React.createElement('div',{className:'text-base sm:text-lg font-black truncate'},'Anotações para a Biblioteca de Resumos')),
-      React.createElement('button',{type:'button',onClick:closeEditor,'aria-label':'Fechar editor',className:'shrink-0 w-10 h-10 rounded-xl flex items-center justify-center text-xl',style:{background:dark?'rgba(255,255,255,.08)':'#f1f5f9',color:dark?'#e5e7eb':'#334155'}},'×')),
+        React.createElement('div',{className:'text-base sm:text-lg font-black truncate'},'Anotações para a Biblioteca de Resumos'),
+        React.createElement('div',{className:'hz-study-drag-hint'},'⠿ Arraste para posicionar ao lado do vídeo')),
+      React.createElement('button',{type:'button','data-hz-study-no-drag':'1',onClick:closeEditor,'aria-label':'Fechar editor',className:'shrink-0 w-10 h-10 rounded-xl flex items-center justify-center text-xl',style:{background:dark?'rgba(255,255,255,.08)':'#f1f5f9',color:dark?'#e5e7eb':'#334155'}},'×')),
     React.createElement('div',{className:'px-4 sm:px-5 py-3',style:{background:dark?'#111522':'#f8fafc'}},
       React.createElement('label',{className:'block text-[11px] font-bold uppercase tracking-wide mb-1.5',style:{color:dark?'#aab3c5':'#64748b'}},'Título do resumo'),
       React.createElement('input',{type:'text',value:title,onChange:e=>setTitle(e.target.value),maxLength:160,placeholder:'Ex.: Insuficiência cardíaca — abordagem',className:'w-full rounded-xl px-3.5 py-3 text-sm font-semibold outline-none',style:{background:dark?'#0d1220':'#fff',border:`1px solid ${dark?'#30394d':'#cbd5e1'}`,color:dark?'#f9fafb':'#111827'}})),

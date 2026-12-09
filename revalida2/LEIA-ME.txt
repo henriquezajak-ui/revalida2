@@ -20,6 +20,8 @@ COMPORTAMENTO DA TELA DE CARREGAMENTO
 ESTUDO ATIVO
 - O editor flutuante foi reestruturado com a classe de contêiner correta e área editável contentEditable.
 - Oferece títulos, formatação, cores, listas, imagens e tabelas.
+- A janela é flutuante e pode ser arrastada pelo cabeçalho para reposicioná-la ao lado do vídeo. A área fora da janela permanece interativa para que o player continue utilizável.
+- No toque, arraste pelo cabeçalho; botões e campos do editor não iniciam o arraste. A janela permanece limitada à área visível da tela.
 - Ao salvar, envia o resumo para a Biblioteca de Resumos, sem criar vínculo com a aula.
 
 OBSERVAÇÃO
