@@ -1,28 +1,15 @@
-HZ MED — ATUALIZAÇÃO ESTUDO ATIVO + TELA DE CARREGAMENTO
+HZ MED — OTIMIZAÇÃO DE CARREGAMENTO PARA iPHONE/iPAD
 
-ARQUIVOS PARA A RAIZ DO SITE (NETLIFY)
-1. index.html
-2. app.bundle.js
-3. hz-med-robot-illustration.jpg
+Arquivos frontend: index.html, app.bundle.js e hz-med-robot-illustration.jpg.
+Substitua index.html e app.bundle.js na raiz do Netlify e mantenha a imagem ao lado. Preserve todos os CSS, ícones, manifest.webmanifest e demais arquivos atuais.
 
-Instale esses três arquivos na mesma pasta da versão atual do site, substituindo index.html e app.bundle.js e adicionando a imagem do robô. Preserve os demais arquivos existentes: styles.bundle.css, hz-responsive-ui.css, manifest.webmanifest, ícones, favicon e quaisquer outros recursos que o site já utiliza.
+O que foi otimizado:
+- No caminho iPhone/iPad, as provas continuam sendo baixadas em lotes, agora limitados a no máximo 2 provas ou cerca de 90 questões estimadas por requisição (uma prova grande ainda é baixada sozinha).
+- A preparação da lista usa um único objeto normalizado por questão, em vez de criar uma cópia integral adicional.
+- A classificação temática é calculada uma vez por questão durante a montagem da lista, evitando normalização duplicada.
+- Removidos somente aliases duplicados de conteúdo já mantido nos campos usados pela interface (stem/alternatives/commentary e organization por questão). Enunciado, alternativas, comentários, HTML, imagens e dados de classificação são mantidos.
+- A leitura local cede o processamento ao navegador a cada 120 questões para permitir pintura e resposta da interface no Safari.
+- Preservadas a autenticação, a sincronização, a Trilha, os simulados, a Imersão, o Estudo Ativo arrastável e a tela de carregamento com o robô.
 
-BACKEND GOOGLE APPS SCRIPT
-O arquivo codigo_estudo_ativo.gs é separado e está disponível no pacote entregue fora deste ZIP. Ele contém a autorização e a gravação do resumo Estudo Ativo na Biblioteca de Resumos. Atualize o projeto Apps Script e publique uma nova versão se essa atualização ainda não tiver sido instalada.
-
-COMPORTAMENTO DA TELA DE CARREGAMENTO
-- A tela completa aparece uma vez por navegador/instalação, após o primeiro acesso à área principal BQHZ.
-- O progresso acompanha as etapas reais de carregamento do banco e de recuperação/sincronização do progresso.
-- Se houver falha, a tela mostra um aviso; não deve informar que a sincronização falhou como se tivesse sido concluída com sucesso.
-- Nas sincronizações posteriores, o robô aparece em painéis compactos nos pontos de sincronização de Configurar Plano/Imersão e Banco de Dados.
-- O catálogo integral de flashcards permanece sob demanda: ele é carregado ao abrir Flashcards, em vez de ser baixado inteiro no primeiro login. A etapa do robô informa que os flashcards estão sendo preparados, sem afirmar que o catálogo completo já foi baixado. Isso evita aumentar a carga inicial em aparelhos antigos.
-
-ESTUDO ATIVO
-- O editor flutuante foi reestruturado com a classe de contêiner correta e área editável contentEditable.
-- Oferece títulos, formatação, cores, listas, imagens e tabelas.
-- A janela é flutuante e pode ser arrastada pelo cabeçalho para reposicioná-la ao lado do vídeo. A área fora da janela permanece interativa para que o player continue utilizável.
-- No toque, arraste pelo cabeçalho; botões e campos do editor não iniciam o arraste. A janela permanece limitada à área visível da tela.
-- Ao salvar, envia o resumo para a Biblioteca de Resumos, sem criar vínculo com a aula.
-
-OBSERVAÇÃO
-Foram realizadas verificações estáticas de sintaxe e estrutura dos arquivos. A gravação efetiva na planilha e a renderização em aparelhos reais dependem da implantação e ainda precisam de validação no ambiente publicado.
+Limite da validação:
+Foram executadas verificações estáticas de sintaxe e integridade dos pacotes. Não foi possível executar o site nos aparelhos físicos nem testar a planilha real nesta sessão. A otimização reduz picos transitórios e trabalho redundante; ela ainda mantém a lista completa de questões em memória porque os módulos atuais dependem de acesso global ao catálogo.
