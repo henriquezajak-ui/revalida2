@@ -1,0 +1,26 @@
+HZ MED — ATUALIZAÇÃO ESTUDO ATIVO + TELA DE CARREGAMENTO
+
+ARQUIVOS PARA A RAIZ DO SITE (NETLIFY)
+1. index.html
+2. app.bundle.js
+3. hz-med-robot-illustration.jpg
+
+Instale esses três arquivos na mesma pasta da versão atual do site, substituindo index.html e app.bundle.js e adicionando a imagem do robô. Preserve os demais arquivos existentes: styles.bundle.css, hz-responsive-ui.css, manifest.webmanifest, ícones, favicon e quaisquer outros recursos que o site já utiliza.
+
+BACKEND GOOGLE APPS SCRIPT
+O arquivo codigo_estudo_ativo.gs é separado e está disponível no pacote entregue fora deste ZIP. Ele contém a autorização e a gravação do resumo Estudo Ativo na Biblioteca de Resumos. Atualize o projeto Apps Script e publique uma nova versão se essa atualização ainda não tiver sido instalada.
+
+COMPORTAMENTO DA TELA DE CARREGAMENTO
+- A tela completa aparece uma vez por navegador/instalação, após o primeiro acesso à área principal BQHZ.
+- O progresso acompanha as etapas reais de carregamento do banco e de recuperação/sincronização do progresso.
+- Se houver falha, a tela mostra um aviso; não deve informar que a sincronização falhou como se tivesse sido concluída com sucesso.
+- Nas sincronizações posteriores, o robô aparece em painéis compactos nos pontos de sincronização de Configurar Plano/Imersão e Banco de Dados.
+- O catálogo integral de flashcards permanece sob demanda: ele é carregado ao abrir Flashcards, em vez de ser baixado inteiro no primeiro login. A etapa do robô informa que os flashcards estão sendo preparados, sem afirmar que o catálogo completo já foi baixado. Isso evita aumentar a carga inicial em aparelhos antigos.
+
+ESTUDO ATIVO
+- O editor flutuante foi reestruturado com a classe de contêiner correta e área editável contentEditable.
+- Oferece títulos, formatação, cores, listas, imagens e tabelas.
+- Ao salvar, envia o resumo para a Biblioteca de Resumos, sem criar vínculo com a aula.
+
+OBSERVAÇÃO
+Foram realizadas verificações estáticas de sintaxe e estrutura dos arquivos. A gravação efetiva na planilha e a renderização em aparelhos reais dependem da implantação e ainda precisam de validação no ambiente publicado.
