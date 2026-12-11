@@ -993,3 +993,52 @@ svg [role="button"],
     box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.7) !important;
   }
 }
+
+/* === 7. iPhone & iPad Safe-Area Vertical Fit (Topo + Rodapé sem corte) === */
+@media (pointer: coarse) {
+  html, body, #root, .app-shell, .hz-vh-full {
+    height: 100dvh;
+    max-height: 100dvh;
+    min-height: 0;
+  }
+
+  .app-shell {
+    padding-top: calc(5px + env(safe-area-inset-top, 0px));
+    padding-bottom: max(6px, env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Desce o cabeçalho superior alguns milímetros em iPhone e iPad */
+  .app-header {
+    padding-top: max(14px, calc(env(safe-area-inset-top, 0px) + 10px)) !important;
+    padding-bottom: 0.65rem;
+  }
+
+  /* Garante que o miolo flexível nunca empurre a base para fora da viewport */
+  .app-content-frame {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app-main {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* Respiro inferior garantido nas telas de Questão e Flashcards */
+  [data-question-fullscreen] {
+    padding-top: calc(6px + env(safe-area-inset-top, 0px)) !important;
+    padding-bottom: max(10px, calc(6px + env(safe-area-inset-bottom, 0px))) !important;
+  }
+}
+
+/* Ajuste específico para iPad (640px a 1180px em toque) */
+@media (pointer: coarse) and (min-width: 640px) and (max-width: 1180px) {
+  .app-shell {
+    padding-top: calc(6px + env(safe-area-inset-top, 0px));
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  }
+  .app-header {
+    padding-top: max(16px, calc(env(safe-area-inset-top, 0px) + 10px)) !important;
+  }
+}
