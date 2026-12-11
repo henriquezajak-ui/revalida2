@@ -993,3 +993,60 @@ svg [role="button"],
     box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.7) !important;
   }
 }
+
+/* === 7. iPhone & iPad Safe-Area Vertical Fit (isolado em pointer: coarse) === */
+@media (pointer: coarse) {
+  html, body, #root, #root > div, .app-shell, .hz-vh-full {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .app-shell {
+    display: flex !important;
+    flex-direction: column !important;
+    padding-top: 0px !important;
+    padding-bottom: 0px !important;
+  }
+
+  .app-header {
+    flex: 0 0 auto !important;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+    padding-bottom: 10px !important;
+  }
+
+  .app-content-frame {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  .app-main {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  [data-question-fullscreen] {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 6px) !important;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+@media (pointer: coarse) and (min-width: 640px) and (max-width: 1180px) {
+  .app-header {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+    padding-bottom: 12px !important;
+  }
+}
