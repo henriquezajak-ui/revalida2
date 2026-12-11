@@ -994,35 +994,21 @@ svg [role="button"],
   }
 }
 
-/* === 7. iPhone & iPad Safe-Area Vertical Fit (Topo único + Rolagem até ao fim sem corte) === */
+/* === 7. iPhone & iPad Safe-Area Vertical Fit (isolado em pointer: coarse) === */
 @media (pointer: coarse) {
-  html {
-    height: auto !important;
-    min-height: 100dvh !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch;
+  html, body, #root, .app-shell, .hz-vh-full {
+    height: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
   }
 
-  body, #root, .hz-vh-full {
-    height: auto !important;
-    min-height: 100dvh !important;
-    max-height: none !important;
-    overflow-x: hidden !important;
-    overflow-y: visible !important;
-  }
-
-  /* Sem padding-top extra no .app-shell para não somar duas vezes com a Dynamic Island */
   .app-shell {
-    height: auto !important;
-    min-height: 100dvh !important;
-    max-height: none !important;
-    overflow: visible !important;
     padding-top: 0px !important;
-    padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
   }
 
-  /* Respiro único e exato no topo (Dynamic Island / status bar + ~3mm) */
   .app-header {
     padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
     padding-bottom: 10px !important;
@@ -1031,32 +1017,26 @@ svg [role="button"],
   .app-content-frame {
     flex: 1 1 auto;
     min-height: 0;
-    height: auto !important;
-    overflow: visible !important;
+    overflow: hidden;
   }
 
   .app-main {
     flex: 1 1 auto;
     min-height: 0;
-    height: auto !important;
-    max-height: none !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
     padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
-  /* Tela de Questão em ecrã inteiro mantém o encaixe interno */
-  [data-question-fullscreen="1"] {
-    height: var(--hfoqo-question-vh, 100dvh) !important;
-    max-height: var(--hfoqo-question-vh, 100dvh) !important;
-    overflow: hidden !important;
+  [data-question-fullscreen] {
+    height: 100% !important;
+    max-height: 100% !important;
     padding-top: calc(env(safe-area-inset-top, 0px) + 6px) !important;
     padding-bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) + 8px)) !important;
   }
 }
 
-/* Ajuste fino para iPad (640px a 1180px) */
 @media (pointer: coarse) and (min-width: 640px) and (max-width: 1180px) {
   .app-header {
     padding-top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
