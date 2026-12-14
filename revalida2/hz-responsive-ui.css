@@ -224,8 +224,9 @@
   }
   .hz-drive-video-stage {
     width: 100% !important;
-    height: 380px;
-    min-height: 236px;
+    aspect-ratio: 16 / 9;
+    height: auto !important;
+    min-height: 210px;
   }
   .hz-vp-mob-mx {
     margin-left: 12px;
@@ -991,5 +992,38 @@ svg [role="button"],
   }
   .hz-met-day-card--today {
     box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.7) !important;
+  }
+}
+
+
+/* === 7. Full-Height Mobile Viewport, Safe-Area Bottom & Modal Expansion === */
+@media (max-width: 768px), (pointer: coarse) {
+  html,
+  body,
+  #root {
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+  }
+
+  .app-shell {
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .app-main {
+    padding-bottom: max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem));
+  }
+
+  .app-shell .h-\[100dvh\] {
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+
+  .hz-modal-h {
+    width: 100% !important;
+    max-width: 100vw !important;
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px)) !important;
   }
 }
