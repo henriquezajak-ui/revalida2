@@ -1,11 +1,11 @@
 /* HZ MED · Offline-First PWA Service Worker */
-const CACHE_NAME = 'hz-med-shell-v20261214-r32';
+const CACHE_NAME = 'hz-med-shell-v20261214-r33';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.bundle.css?v=20261214-r32-mobile',
-  './hz-responsive-ui.css?v=20261214-r32-mobile',
-  './app.bundle.js?v=20261214-r32-mobile',
+  './styles.bundle.css?v=20261206-r2-sanar9',
+  './hz-responsive-ui.css?v=20261214-r33-sync',
+  './app.bundle.js?v=20261214-r33-sync',
   './sanar_aulas_flashcards_counts.js',
   './manifest.webmanifest?v=20261207-ios-mem',
   'https://unpkg.com/react@18.3.1/umd/react.production.min.js',
@@ -51,7 +51,7 @@ self.addEventListener('fetch', (event) => {
       .catch(() =>
         caches.match(req, { ignoreSearch: false }).then((cached) =>
           cached || caches.match(req, { ignoreSearch: true }).then((loose) =>
-            loose || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error())
+            loose || (req.mode === 'navigate' ? caches.match('./index.html').then((r) => r || caches.match('./')) : Response.error())
           )
         )
       )
