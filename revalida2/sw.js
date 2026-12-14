@@ -1,11 +1,11 @@
 /* HZ MED · Offline-First PWA Service Worker */
-const CACHE_NAME = 'hz-med-shell-v20261214-r31';
+const CACHE_NAME = 'hz-med-shell-v20261214-r32';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './styles.bundle.css?v=20261214-r31-fix',
-  './hz-responsive-ui.css?v=20261214-r31-fix',
-  './app.bundle.js?v=20261214-r31-fix',
+  './styles.bundle.css?v=20261214-r32-mobile',
+  './hz-responsive-ui.css?v=20261214-r32-mobile',
+  './app.bundle.js?v=20261214-r32-mobile',
   './sanar_aulas_flashcards_counts.js',
   './manifest.webmanifest?v=20261207-ios-mem',
   'https://unpkg.com/react@18.3.1/umd/react.production.min.js',
